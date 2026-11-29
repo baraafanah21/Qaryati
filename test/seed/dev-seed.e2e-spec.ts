@@ -11,6 +11,14 @@ import { DEV_SEED_VILLAGES } from '../../src/seed/dev/dev-seed-data';
 import { SeedApiClient } from '../../src/seed/dev/seed-api-client';
 
 /**
+ * Two seed runs (about 400 HTTP requests for the first) take ~3 s alone, but CI
+ * runs the e2e files in parallel and went past Jest's 5 s default. A timeout does
+ * not stop the seed: it kept writing while the next test counted audit rows, which
+ * then failed too. Generous on purpose, so a slow runner never cuts a run in half.
+ */
+const SEED_RUN_TIMEOUT_MS = 60_000;
+
+/**
  * `npm run db:seed` against the real app over HTTP (real audit recorder, real
  * review workflow), twice: the second run must change nothing.
  */
@@ -53,21 +61,25 @@ describe('db:seed: development sample villages (e2e)', () => {
     await app?.close();
   });
 
-  it('creates, verifies and publishes every sample village, then changes nothing on a second run', async () => {
-    const first = await seedDevelopment(api, owner, quiet);
-    expect(first.villagesCreated).toEqual(DEV_SEED_VILLAGES.map((v) => v.slug));
-    const after = await seedFootprint();
-    expect(after.villages).toBe(DEV_SEED_VILLAGES.length);
-    expect(after.claims).toBe(first.claimsVerified);
+  it(
+    'creates, verifies and publishes every sample village, then changes nothing on a second run',
+    async () => {
+      const first = await seedDevelopment(api, owner, quiet);
+      expect(first.villagesCreated).toEqual(DEV_SEED_VILLAGES.map((v) => v.slug));
+      const after = await seedFootprint();
+      expect(after.villages).toBe(DEV_SEED_VILLAGES.length);
+      expect(after.claims).toBe(first.claimsVerified);
 
-    const second = await seedDevelopment(api, owner, quiet);
-    expect(second).toEqual({
-      villagesCreated: [],
-      villagesSkipped: DEV_SEED_VILLAGES.map((v) => v.slug),
-      claimsVerified: 0,
-    });
-    expect(await seedFootprint()).toEqual(after);
-  });
+      const second = await seedDevelopment(api, owner, quiet);
+      expect(second).toEqual({
+        villagesCreated: [],
+        villagesSkipped: DEV_SEED_VILLAGES.map((v) => v.slug),
+        claimsVerified: 0,
+      });
+      expect(await seedFootprint()).toEqual(after);
+    },
+    SEED_RUN_TIMEOUT_MS,
+  );
 
   it('publishes villages whose public profile shows preferred, sourced facts', async () => {
     const battir = DEV_SEED_VILLAGES.find((v) => v.slug === 'battir')!;
