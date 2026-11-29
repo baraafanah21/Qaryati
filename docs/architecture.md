@@ -16,17 +16,17 @@ The decision, its context and the alternatives are recorded in [ADR-001](adr/000
 
 Nine business modules live in `src/modules`. The kernel lives in `src/shared/kernel`, and technical cross-cutting code lives in `src/platform` (see [Kernel and platform](#kernel-and-platform)).
 
-| Module       | Owner | Responsibility                                                                                                                                       | Owns (tables, planned)                                                                            |
+| Module       | Owner | Responsibility                                                                                                                                       | Owns (tables)                                                                                     |
 | ------------ | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `iam`        | Hamam | Users, registration and login, JWT, refresh tokens, roles, `PermissionChecker`                                                                       | users, refresh tokens                                                                             |
+| `iam`        | Hamam | Users, registration and login, JWT, refresh tokens, roles, `PermissionChecker`                                                                       | `user_account`, `refresh_token`                                                                   |
 | `curation`   | Yahya | Sources, claim columns and `ClaimPolicy`, the verification workflow, conflict detection, curation queue, the `ClaimTypeRegistry`                     | `source`                                                                                          |
 | `audit`      | Yahya | Append-only audit trail of every write, written in the same transaction as the change; audit read APIs                                               | `audit_entry`                                                                                     |
 | `village`    | Momen | The core village record: identity, slug, names and name origins, administrative units, search, location, nearby villages, relations, publish/archive | `village`, `village_name`, `name_origin`, `admin_unit`, `village_affiliation`, `village_relation` |
-| `population` | Yahya | Population records per village and year, consistency rules, statistics                                                                               | population records                                                                                |
+| `population` | Yahya | Population records per village and year, consistency rules, statistics                                                                               | `population_record`                                                                               |
 | `heritage`   | Ali   | History overview, historical events, landmarks, cultural items                                                                                       | `history_overview`, `historical_event`, `landmark`, `cultural_item`                               |
 | `economy`    | Hamam | Products and facilities of each village; the product filter for village search                                                                       | `product`, `village_product`, `facility`                                                          |
 | `geo`        | Ali   | Geocoding through an external API (Nominatim), resilience, cache, suggestions and accept flow                                                        | none (suggestions are not stored)                                                                 |
-| `profile`    | Momen | Read-only composition: the village profile `GET /villages/{idOrSlug}/profile`, `GET /villages/{id}/completeness`, and later the profile cache        | none                                                                                              |
+| `profile`    | Momen | Read-only composition: the village profile `GET /villages/{idOrSlug}/profile` and `GET /villages/{id}/completeness`                                  | none                                                                                              |
 
 `src/shared/kernel` holds what every module needs: ids, errors, pagination, `Clock`, `Versioned`, domain event types and the **`AuditRecorder` port interface**. It contains no module's business rules.
 
@@ -67,7 +67,7 @@ The graph has no cycles. Dependencies point from the edges toward the core: `iam
 `village` is the core record that every content module points to. If it also read population, heritage and economy to build the details page, the graph would have cycles (`village → population → village`). Then no content module could be changed or tested without the others. The details page is therefore a separate read-only module, `profile`.
 
 - `profile` only reads, through the public facades of the other modules. It owns no tables.
-- `profile` will own the profile cache (#45), if measurements show it is needed (task 13). It would be evicted after commit when a village or one of its claims changes, through domain events, without any module calling `profile`.
+- `profile` has no cache: the measurements of #45 showed the profile's 17 statements take about 0.5 ms of database time, so a cache would add eviction for no gain ([performance.md](performance.md#45-redis-cache-of-the-profile-not-justified)).
 - `GET /villages/{idOrSlug}` stays the identity resource in `village`; the composed page is `GET /villages/{idOrSlug}/profile` in `profile`.
 - Publish and archive stay in `village` (#39), because they change the village record.
 
@@ -100,27 +100,13 @@ Searching villages by product (olives, grapes, ...) needs data from `economy`, b
 
 Cost: the id list is passed in memory. That is fine at our scale (hundreds of villages per product). If it ever grows large, the same facade can take a subquery instead. [ADR-001](adr/0001-modular-monolith-hexagonal-modules.md) records this decision.
 
-## Web client (`web/`)
+## No user interface in v1.0.0
 
-`web/` holds an internal web client for the team and the demo (issues #61–#64, milestone UI). It is not graded.
-
-```mermaid
-flowchart LR
-  web["web/<br/>React client"] -- "HTTP /api/v1 (JSON)" --> api["NestJS API<br/>src/"]
-  api -- "openapi.json (#9)" --> gen["generated typed client<br/>(openapi-typescript)"]
-  gen --> web
-```
-
-- **HTTP only.** `web/` talks to the API over HTTP, like any other client. It never imports from `src/`: no shared DTOs, entities or helpers.
-- **Typed by contract, not by imports.** The API publishes `openapi.json` (#9). `web/` generates its request and response types from that file. If the API changes, the client's types change with the contract, and nobody writes request types by hand.
-- **Separate project.** `web/` has its own `package.json`, lint, typecheck, tests and CI job (the job runs only when `web/` changes). The backend dependency-cruiser rules do not cover `web/`.
-- **Configuration.** The client reads `API_BASE_URL` from its own config. The API's CORS allow-list contains the client's dev origin.
-
-Why: this keeps the API the only source of truth and avoids hidden coupling. A client that imports backend code would break the module boundaries above and couple both deploys. The cost is a generation step whenever the API contract changes.
+The brief makes the user interface optional, and v1.0.0 is API-only: issues #61–#64 (milestone UI) were closed as out of scope. Clients use the OpenAPI contract ([api/openapi.json](api/openapi.json)) and the Apidog project linked from the README. A future web client would follow the rule written in [ADR-001](adr/0001-modular-monolith-hexagonal-modules.md): HTTP only, through a client generated from `openapi.json`, never importing from `src/`.
 
 ## Authentication boundary (#10)
 
-IAM verifies local RS256 access tokens and exports the framework-free `PermissionChecker`, trusted identity/role types, HTTP decorators and a test token issuer through `index.ts`. It imports no business module. IAM now owns user_account and refresh_token (#14), with public registration/login; refresh/logout and token rotation remain #18.
+IAM verifies local RS256 access tokens and exports the framework-free `PermissionChecker`, trusted identity/role types, HTTP decorators and a test token issuer through `index.ts`. It imports no business module. IAM owns `user_account` and `refresh_token` (#14), with public registration and login, refresh-token rotation and logout (#18), lockout (#25) and user administration (#32). The token design is [ADR-004](adr/0004-token-design.md); the flow and the permission matrix are in [security.md](security.md).
 
 Global authentication and role guards are registered by IAM. The verifier adapter loads matching RSA secret files once at startup; the HTTP guard depends on an application port and sets the existing `RequestContext` actor only after verification. One uppercase role is carried by each token, with `ADMIN >= EDITOR >= CONTRIBUTOR`. Role checks return booleans; the HTTP guards raise exceptions mapped by the existing ProblemDetails filter.
 
@@ -236,7 +222,7 @@ How the configuration works:
 - **One table drives the direction rules.** `ALLOWED` at the top of `.dependency-cruiser.cjs` lists, for each module, the modules it may import. The file generates one `module-dependency-direction` rule per module from it. That table and the "Dependency directions" table on this page must stay identical. Changing a direction means changing both, in the same PR, with a reason (and an ADR if it changes the design).
 - **Type-only imports count** (`tsPreCompilationDeps: true`). `import type { ... } from 'drizzle-orm'` in a domain file is still a violation, because the domain would still be coupled to Drizzle.
 - **Packages that are not installed yet are caught too.** `domain-is-framework-free` matches both `node_modules/<pkg>` and the bare package name, so `drizzle-orm` is blocked in domain code even before #3 installs it.
-- **`src/` and the reference module are checked.** `npm run depcruise` cruises `src` and `test/reference-module`. The layer rules (`domain-is-framework-free`, `application-not-to-outer-layers`, `domain-imports-only-kernel`) match both `src/modules/<m>/` and `test/reference-module/`, so the template the team copies obeys the same rules as a real module. `src/app.module.ts` is outside `src/modules`, so the module rules do not apply to it (rule 5). The future `web/` client (#61) is outside `src/` and has its own tooling.
+- **`src/` and the reference module are checked.** `npm run depcruise` cruises `src` and `test/reference-module`. The layer rules (`domain-is-framework-free`, `application-not-to-outer-layers`, `domain-imports-only-kernel`) match both `src/modules/<m>/` and `test/reference-module/`, so the template the team copies obeys the same rules as a real module. `src/app.module.ts` is outside `src/modules`, so the module rules do not apply to it (rule 5). A web client (`web/`, #61–#64) would sit outside `src/` with its own tooling; it is out of scope for v1.0.0.
 - The CI `quality` job runs dependency-cruiser on every pull request as a required status check (#4).
 
 Each rule was proven by adding a deliberate violation, checking that `npm run depcruise` failed with that rule's name, and removing it: the first six in #2, `domain-imports-only-kernel` and `kernel-is-framework-free` in #9, and in #9 part 2 the layer rules on the reference module plus `reference-module-imports-no-module` and `src-not-to-tests`.

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { requestExample } from '../../../platform/http/request-examples';
 import { CLAIM_STATUSES } from '../../curation';
 import { LOCATION_PRECISIONS } from '../../village';
 import { GEOCODING_PROVIDERS } from '../application/geocoding.port';
@@ -39,3 +40,12 @@ export const acceptedLocationResponse = z
   .meta({ id: 'AcceptedGeocodeLocation' });
 
 export type AcceptedLocationResponse = z.infer<typeof acceptedLocationResponse>;
+
+// ---- OpenAPI request examples (Apidog, #58) ----
+requestExample(geocodeCandidate, {
+  displayName: 'بتير، محافظة بيت لحم',
+  latitude: 31.72815,
+  longitude: 35.13581,
+  provider: 'stub',
+  providerRef: 'stub:battir',
+});

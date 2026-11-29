@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { requestExample } from '../../../platform/http/request-examples';
 import { CLAIM_STATUSES } from '../../curation';
 import { paginationQuery } from '../../../platform/http/pagination';
 import { COUNT_TYPES, POPULATION_WARNINGS } from '../domain/population-values';
@@ -99,3 +100,13 @@ export const populationStatsResponse = z
   })
   .meta({ id: 'PopulationStatsResponse' });
 export type PopulationStatsResponse = z.infer<typeof populationStatsResponse>;
+
+// ---- OpenAPI request examples (Apidog, #58). Ids are placeholders. ----
+requestExample(createPopulationBody, {
+  population: 1050,
+  referenceYear: 1945,
+  countType: 'ESTIMATE',
+  sourceId: '0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d01',
+  sourceLocator: 'table 3, row 12',
+});
+requestExample(updatePopulationBody, { population: 1060 });

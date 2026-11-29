@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { requestExample } from '../../../platform/http/request-examples';
 import { CLAIM_STATUSES } from '../../curation';
 import { paginationQuery } from '../../../platform/http/pagination';
 import {
@@ -179,3 +180,38 @@ export const nearbyVillagesResponse = z
   .strictObject({ content: z.array(nearbyVillageResponse) })
   .meta({ id: 'NearbyVillages' });
 export type NearbyVillagesResponse = z.infer<typeof nearbyVillagesResponse>;
+
+// ---- OpenAPI request examples (Apidog, #58). Ids are placeholders. ----
+const EXAMPLE_SOURCE_ID = '0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d01';
+requestExample(createVillageNameBody, {
+  name: 'بتير',
+  lang: 'ar',
+  nameType: 'CURRENT',
+  sourceId: EXAMPLE_SOURCE_ID,
+  sourceLocator: 'p. 112',
+});
+requestExample(updateVillageNameBody, { name: 'بتّير', sourceLocator: 'p. 113' });
+requestExample(createNameOriginBody, {
+  meaning: 'House of the bird',
+  originLanguage: 'Aramaic',
+  explanation: 'A common reading of the name; other sources differ.',
+  sourceId: EXAMPLE_SOURCE_ID,
+});
+requestExample(createAffiliationBody, {
+  adminUnitId: '0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d02',
+  validFrom: '1995-01-01',
+  sourceId: EXAMPLE_SOURCE_ID,
+});
+requestExample(putLocationBody, {
+  latitude: 31.72815,
+  longitude: 35.13581,
+  precision: 'APPROXIMATE',
+  description: 'Village centre',
+  sourceId: EXAMPLE_SOURCE_ID,
+});
+requestExample(createMeasureBody, { kind: 'ELEVATION_M', value: 600, sourceId: EXAMPLE_SOURCE_ID });
+requestExample(createRelationBody, {
+  relatedVillageId: '0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d03',
+  relationType: 'ADJACENT',
+  sourceId: EXAMPLE_SOURCE_ID,
+});

@@ -16,6 +16,7 @@ An ADR records one important decision: the context, what we chose, what else we 
 | [ADR-001](0001-modular-monolith-hexagonal-modules.md) | Modular monolith with hexagonal modules | Accepted | Baraa | #11   |
 | [ADR-002](0002-technology-stack.md)                   | Technology stack                        | Accepted | Baraa | #11   |
 | [ADR-003](0003-claims-data-model.md)                  | Claims data model                       | Accepted | Baraa | #26   |
-| ADR-004                                               | Token design                            | Planned  | Hamam | #29   |
-| ADR-005                                               | Geocoding integration                   | Planned  | Ali   | #46   |
-| ADR-006                                               | Village details cache                   | Planned  | Momen | #45   |
+| [ADR-004](0004-token-design.md)                       | Token design                            | Accepted | Hamam | #29   |
+| [ADR-005](0005-geocoding-integration.md)              | Geocoding integration                   | Accepted | Ali   | #46   |
+
+ADR-006 (village details cache, #45) was not written: the measurements in task 13 showed the cache is not needed, so there is no decision to record. The evidence is in [performance.md](../performance.md#45-redis-cache-of-the-profile-not-justified).
