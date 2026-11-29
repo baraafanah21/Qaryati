@@ -14,7 +14,7 @@ Qaryati is an API-only NestJS backend for sourced, verifiable knowledge about Pa
 - The database enforces keys, foreign keys, NOT NULL and concurrency-critical uniqueness only; allowed values, ranges, formats and workflow rules live in domain code. See docs/data-model.md.
 - Module dependency directions (no cycles; see docs/architecture.md): iam -> none; curation -> iam; audit -> iam (role decorators of its read APIs; it implements the AuditRecorder port from shared; nobody imports audit); village -> iam, curation; population, heritage, economy, geo -> iam, curation, village; profile -> iam, curation, village, population, heritage, economy (read-only composition; nobody imports profile). Every module may import shared.
 - village never depends on content modules. Curation reaches content modules only through the ClaimTypeHandlers they register with its ClaimTypeRegistry (projection hook, called inside the review transaction).
-- web/ is a separate client (React, issues #61-#64, milestone UI, not graded). It talks to the API over HTTP only, through a client generated from openapi.json, and never imports from src/. It has its own package.json and CI job, and the backend dependency-cruiser rules do not cover it.
+- v1.0.0 is API-only: the web client (issues #61-#64) was closed as out of scope (the brief makes the UI optional). A future client talks to the API over HTTP only, through a client generated from openapi.json, and never imports from src/.
 - Inside a module: web -> application -> domain; infrastructure implements ports declared in domain/application.
 - domain is plain TypeScript: no @nestjs, drizzle-orm, pg, ioredis, express, and no imports from web/application/infrastructure. From src/shared and src/platform it may import only src/shared/kernel, which itself imports no npm package.
 - domain and application never call new Date(), Date.now(), randomUUID() or uuid: inject CLOCK and ID_GENERATOR (ESLint enforces it).
@@ -59,7 +59,7 @@ Qaryati is an API-only NestJS backend for sourced, verifiable knowledge about Pa
 - Any new dependency or tool gets an entry in docs/tech-stack.md in the same PR: what it does here, why chosen, alternatives rejected, cost accepted.
 - TSDoc on every exported class, function, port and facade method. Comments explain why, not what.
 - When a convention in this file changes, update this file in the same PR.
-- Important decisions are ADRs in docs/adr (index and rules: docs/adr/README.md; ADR-001 architecture, ADR-002 stack). Accepted ADRs are not edited; a change is a new ADR that supersedes the old one.
+- Important decisions are ADRs in docs/adr (index and rules: docs/adr/README.md; ADR-001 architecture, ADR-002 stack, ADR-003 claims, ADR-004 tokens, ADR-005 geocoding). Accepted ADRs are not edited; a change is a new ADR that supersedes the old one.
 
 ## Testing
 

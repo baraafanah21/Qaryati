@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { requestExample } from '../../../platform/http/request-examples';
 
 import { pageResponse, paginationQuery } from '../../../platform/http/pagination';
 import { CLAIM_STATUSES, CLAIM_TYPES } from '../domain/claim-values';
@@ -76,3 +77,6 @@ export type ClaimConflictResponse = z.infer<typeof claimConflictResponse>;
 export const claimConflictPageResponse = pageResponse(claimConflictResponse).meta({
   id: 'ClaimConflictPage',
 });
+
+// ---- OpenAPI request examples (Apidog, #58) ----
+requestExample(reviewClaimBody, { note: 'Matches the 1945 Village Statistics, p. 24.' });

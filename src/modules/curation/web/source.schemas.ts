@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { requestExample } from '../../../platform/http/request-examples';
 import { pageResponse, paginationQuery, sortQuery } from '../../../platform/http/pagination';
 import { SOURCE_TYPES } from '../domain/source-values';
 
@@ -75,3 +76,15 @@ export const sourceResponse = z
 export type SourceResponse = z.infer<typeof sourceResponse>;
 
 export const sourcePageResponse = pageResponse(sourceResponse).meta({ id: 'SourcePage' });
+
+// ---- OpenAPI request examples (Apidog, #58) ----
+requestExample(createSourceBody, {
+  sourceType: 'BOOK',
+  title: 'All That Remains',
+  author: 'Walid Khalidi',
+  publisher: 'Institute for Palestine Studies',
+  publishedYear: 1992,
+  isbn: '9780887282249',
+  reliability: 4,
+});
+requestExample(updateSourceBody, { reliability: 5, notes: 'Checked against the 1945 statistics.' });

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { requestExample } from '../../../platform/http/request-examples';
 import { paginationQuery } from '../../../platform/http/pagination';
 import { AccountStatus } from '../domain/account-status';
 import { Role } from '../domain/authenticated-user';
@@ -108,3 +109,7 @@ export type ListUsersQuery = z.infer<typeof listUsersQuery>;
 export type ChangeRoleBody = z.infer<typeof changeRoleBody>;
 /** Validated status change. */
 export type ChangeStatusBody = z.infer<typeof changeStatusBody>;
+
+// ---- OpenAPI request examples (Apidog, #58) ----
+requestExample(registerBody, { email: 'reader@example.com', password: 'a long passphrase' });
+requestExample(loginBody, { email: 'seed-editor@qaryati.test', password: 'qaryati-seed-password' });

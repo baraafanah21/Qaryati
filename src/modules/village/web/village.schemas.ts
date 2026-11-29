@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { requestExample } from '../../../platform/http/request-examples';
 import { pageResponse, paginationQuery, sortQuery } from '../../../platform/http/pagination';
 import { FieldErrorCode } from '../../../shared/kernel';
 import { MAX_SEARCH_VILLAGE_IDS, VILLAGE_SORT_FIELDS } from '../domain/village-search';
@@ -104,3 +105,12 @@ export type VillageSummary = z.infer<typeof villageSummary>;
 
 /** A page of {@link villageSummary}. */
 export const villageSummaryPage = pageResponse(villageSummary).meta({ id: 'VillageSummaryPage' });
+
+// ---- OpenAPI request examples (Apidog, #58) ----
+requestExample(createVillageBody, {
+  slug: 'battir',
+  settlementStatus: 'INHABITED',
+  displayNameAr: 'بتير',
+  displayNameEn: 'Battir',
+});
+requestExample(updateVillageBody, { displayNameEn: 'Battir' });

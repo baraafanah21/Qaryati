@@ -83,7 +83,11 @@
                   "email",
                   "password"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "email": "reader@example.com",
+                  "password": "a long passphrase"
+                }
               }
             }
           }
@@ -183,7 +187,11 @@
                   "email",
                   "password"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "email": "seed-editor@qaryati.test",
+                  "password": "qaryati-seed-password"
+                }
               }
             }
           }
@@ -971,7 +979,16 @@
                   "title",
                   "reliability"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "sourceType": "BOOK",
+                  "title": "All That Remains",
+                  "author": "Walid Khalidi",
+                  "publisher": "Institute for Palestine Studies",
+                  "publishedYear": 1992,
+                  "isbn": "9780887282249",
+                  "reliability": 4
+                }
               }
             }
           }
@@ -1388,7 +1405,11 @@
                     "maxLength": 2000
                   }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "reliability": 5,
+                  "notes": "Checked against the 1945 statistics."
+                }
               }
             }
           }
@@ -1650,7 +1671,10 @@
                     "maxLength": 2000
                   }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "note": "Matches the 1945 Village Statistics, p. 24."
+                }
               }
             }
           }
@@ -1815,7 +1839,10 @@
                     "maxLength": 2000
                   }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "note": "Matches the 1945 Village Statistics, p. 24."
+                }
               }
             }
           }
@@ -1970,7 +1997,10 @@
                     "maxLength": 2000
                   }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "note": "Matches the 1945 Village Statistics, p. 24."
+                }
               }
             }
           }
@@ -2125,7 +2155,10 @@
                     "maxLength": 2000
                   }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "note": "Matches the 1945 Village Statistics, p. 24."
+                }
               }
             }
           }
@@ -3024,7 +3057,13 @@
                   "settlementStatus",
                   "displayNameAr"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "slug": "battir",
+                  "settlementStatus": "INHABITED",
+                  "displayNameAr": "بتير",
+                  "displayNameEn": "Battir"
+                }
               }
             }
           }
@@ -3263,7 +3302,10 @@
                     "maxLength": 200
                   }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "displayNameEn": "Battir"
+                }
               }
             }
           }
@@ -4196,7 +4238,14 @@
                   "lang",
                   "nameType"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "name": "بتير",
+                  "lang": "ar",
+                  "nameType": "CURRENT",
+                  "sourceId": "0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d01",
+                  "sourceLocator": "p. 112"
+                }
               }
             }
           }
@@ -4390,7 +4439,11 @@
                     "maxLength": 500
                   }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "name": "بتّير",
+                  "sourceLocator": "p. 113"
+                }
               }
             }
           }
@@ -4890,7 +4943,13 @@
                 "required": [
                   "meaning"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "meaning": "House of the bird",
+                  "originLanguage": "Aramaic",
+                  "explanation": "A common reading of the name; other sources differ.",
+                  "sourceId": "0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d01"
+                }
               }
             }
           }
@@ -5231,7 +5290,12 @@
                 "required": [
                   "adminUnitId"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "adminUnitId": "0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d02",
+                  "validFrom": "1995-01-01",
+                  "sourceId": "0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d01"
+                }
               }
             }
           }
@@ -5576,7 +5640,14 @@
                   "longitude",
                   "precision"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "latitude": 31.72815,
+                  "longitude": 35.13581,
+                  "precision": "APPROXIMATE",
+                  "description": "Village centre",
+                  "sourceId": "0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d01"
+                }
               }
             }
           }
@@ -5911,7 +5982,12 @@
                   "kind",
                   "value"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "kind": "ELEVATION_M",
+                  "value": 600,
+                  "sourceId": "0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d01"
+                }
               }
             }
           }
@@ -6249,7 +6325,12 @@
                   "relatedVillageId",
                   "relationType"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "relatedVillageId": "0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d03",
+                  "relationType": "ADJACENT",
+                  "sourceId": "0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d01"
+                }
               }
             }
           }
@@ -6704,7 +6785,14 @@
                   "referenceYear",
                   "countType"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "population": 1050,
+                  "referenceYear": 1945,
+                  "countType": "ESTIMATE",
+                  "sourceId": "0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d01",
+                  "sourceLocator": "table 3, row 12"
+                }
               }
             }
           }
@@ -6974,7 +7062,10 @@
                     "maxLength": 500
                   }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "population": 1060
+                }
               }
             }
           }
@@ -7454,7 +7545,11 @@
                 "required": [
                   "summary"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "summary": "An agricultural village known for its terraces and Roman-era irrigation system.",
+                  "sourceId": "0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d01"
+                }
               }
             }
           }
@@ -7622,7 +7717,10 @@
                     "maxLength": 500
                   }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "summary": "An agricultural village known for its ancient terraces and irrigation system."
+                }
               }
             }
           }
@@ -8131,7 +8229,14 @@
                   "startDate",
                   "datePrecision"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "title": "Inscription on the UNESCO World Heritage List",
+                  "description": "The cultural landscape of the village was inscribed.",
+                  "startDate": "2014-06-20",
+                  "datePrecision": "DAY",
+                  "sourceId": "0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d01"
+                }
               }
             }
           }
@@ -8325,7 +8430,10 @@
                     "maxLength": 500
                   }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "datePrecision": "MONTH"
+                }
               }
             }
           }
@@ -8889,7 +8997,18 @@
                   "name",
                   "landmarkType"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "name": "Roman pool",
+                  "landmarkType": "SPRING",
+                  "description": "A spring-fed pool still used for irrigation.",
+                  "location": {
+                    "latitude": 31.7295,
+                    "longitude": 35.1362
+                  },
+                  "era": "ROMAN",
+                  "sourceId": "0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d01"
+                }
               }
             }
           }
@@ -9115,7 +9234,10 @@
                     "maxLength": 500
                   }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "era": "BYZANTINE"
+                }
               }
             }
           }
@@ -9641,7 +9763,13 @@
                   "name",
                   "description"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "category": "FOLK_SONG",
+                  "name": "Harvest song",
+                  "description": "Sung during the olive harvest.",
+                  "sourceId": "0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d01"
+                }
               }
             }
           }
@@ -9831,7 +9959,10 @@
                     "maxLength": 500
                   }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "description": "Sung during the olive and grape harvests."
+                }
               }
             }
           }
@@ -10563,7 +10694,12 @@
                   "productId",
                   "significance"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "productId": "0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d04",
+                  "significance": "PRIMARY",
+                  "sourceId": "0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d01"
+                }
               }
             }
           }
@@ -10739,7 +10875,10 @@
                     "maxLength": 500
                   }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "significance": "SECONDARY"
+                }
               }
             }
           }
@@ -11280,7 +11419,17 @@
                   "facilityType",
                   "name"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "facilityType": "SCHOOL",
+                  "name": "Battir Secondary School",
+                  "location": {
+                    "latitude": 31.7283,
+                    "longitude": 35.1349
+                  },
+                  "establishedYear": 1960,
+                  "sourceId": "0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d01"
+                }
               }
             }
           }
@@ -11487,7 +11636,10 @@
                     "maxLength": 500
                   }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "example": {
+                  "establishedYear": 1961
+                }
               }
             }
           }
@@ -15115,7 +15267,14 @@
           "provider",
           "providerRef"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "example": {
+          "displayName": "بتير، محافظة بيت لحم",
+          "latitude": 31.72815,
+          "longitude": 35.13581,
+          "provider": "stub",
+          "providerRef": "stub:battir"
+        }
       },
       "AcceptedGeocodeLocation": {
         "type": "object",

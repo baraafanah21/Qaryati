@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { requestExample } from '../../../platform/http/request-examples';
 import { CLAIM_STATUSES } from '../../curation';
 import { paginationQuery } from '../../../platform/http/pagination';
 import {
@@ -144,3 +145,39 @@ export const culturalItemResponse = z
     description: z.string(),
   })
   .meta({ id: 'CulturalItemResponse' });
+
+// ---- OpenAPI request examples (Apidog, #58). Ids are placeholders. ----
+const EXAMPLE_SOURCE_ID = '0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d01';
+requestExample(putHistoryBody, {
+  summary: 'An agricultural village known for its terraces and Roman-era irrigation system.',
+  sourceId: EXAMPLE_SOURCE_ID,
+});
+requestExample(updateHistoryBody, {
+  summary: 'An agricultural village known for its ancient terraces and irrigation system.',
+});
+requestExample(createEventBody, {
+  title: 'Inscription on the UNESCO World Heritage List',
+  description: 'The cultural landscape of the village was inscribed.',
+  startDate: '2014-06-20',
+  datePrecision: 'DAY',
+  sourceId: EXAMPLE_SOURCE_ID,
+});
+requestExample(updateEventBody, { datePrecision: 'MONTH' });
+requestExample(createLandmarkBody, {
+  name: 'Roman pool',
+  landmarkType: 'SPRING',
+  description: 'A spring-fed pool still used for irrigation.',
+  location: { latitude: 31.7295, longitude: 35.1362 },
+  era: 'ROMAN',
+  sourceId: EXAMPLE_SOURCE_ID,
+});
+requestExample(updateLandmarkBody, { era: 'BYZANTINE' });
+requestExample(createCulturalItemBody, {
+  category: 'FOLK_SONG',
+  name: 'Harvest song',
+  description: 'Sung during the olive harvest.',
+  sourceId: EXAMPLE_SOURCE_ID,
+});
+requestExample(updateCulturalItemBody, {
+  description: 'Sung during the olive and grape harvests.',
+});

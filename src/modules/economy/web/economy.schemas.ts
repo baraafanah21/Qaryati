@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { requestExample } from '../../../platform/http/request-examples';
 import { CLAIM_STATUSES } from '../../curation';
 import { PUBLICATION_STATUSES, SETTLEMENT_STATUSES, type VillageSortField } from '../../village';
 import { paginationQuery, sortQuery } from '../../../platform/http/pagination';
@@ -157,3 +158,20 @@ export const facilityResponse = z
     establishedYear: z.int().nullable(),
   })
   .meta({ id: 'FacilityResponse' });
+
+// ---- OpenAPI request examples (Apidog, #58). Ids are placeholders. ----
+const EXAMPLE_SOURCE_ID = '0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d01';
+requestExample(createVillageProductBody, {
+  productId: '0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d04',
+  significance: 'PRIMARY',
+  sourceId: EXAMPLE_SOURCE_ID,
+});
+requestExample(updateVillageProductBody, { significance: 'SECONDARY' });
+requestExample(createFacilityBody, {
+  facilityType: 'SCHOOL',
+  name: 'Battir Secondary School',
+  location: { latitude: 31.7283, longitude: 35.1349 },
+  establishedYear: 1960,
+  sourceId: EXAMPLE_SOURCE_ID,
+});
+requestExample(updateFacilityBody, { establishedYear: 1961 });
