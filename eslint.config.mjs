@@ -8,7 +8,8 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['dist/', 'coverage/', 'node_modules/']),
+  // web/ is the web client, a separate project with its own config (web/eslint.config.mjs).
+  globalIgnores(['dist/', 'coverage/', 'node_modules/', 'web/']),
   eslint.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
   {

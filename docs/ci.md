@@ -1,6 +1,6 @@
 # Continuous integration
 
-GitHub Actions runs [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) on every pull request and on every push to `main`. Its five jobs are **required status checks** on `main`: a pull request cannot be merged until all five pass on a branch that is up to date with `main`.
+GitHub Actions runs [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) on every pull request and on every push to `main`. The five backend jobs are **required status checks** on `main`: a pull request cannot be merged until all five pass on a branch that is up to date with `main`. The `web` job (v1.1.0) runs on every PR too but is not a required check yet.
 
 ## Jobs
 
@@ -12,6 +12,7 @@ The jobs run in parallel on `ubuntu-24.04` with the Node version from `.nvmrc`. 
 | `unit`           | Jest project `unit`                                                                                                                                  | `npm run test:unit`                                                                                                                                                       | < 1 min      |
 | `integration`    | Jest projects `integration` and `e2e` against real PostGIS (Testcontainers on the runner's Docker)                                                   | `npm run test:int && npm run test:e2e` (Docker running)                                                                                                                   | 2–3 min      |
 | `secrets`        | gitleaks over the full Git history                                                                                                                   | see [secrets](#secrets) below                                                                                                                                             | < 1 min      |
+| `web`            | In `web/`: `npm ci`, the stale API types check, ESLint, Prettier, TypeScript, Vitest, `vite build`                                                   | `cd web && npm ci && npm run api:check && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`                                         | ~1 min       |
 | `docker`         | Builds the image and starts the whole Compose stack from `.env.example`, then checks health and the database role                                    | `cp .env.example .env && docker compose up -d --build --wait && curl localhost:3000/api/v1/health/live`                                                                   | 2–3 min      |
 
 ### quality

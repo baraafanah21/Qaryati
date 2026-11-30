@@ -1,0 +1,80 @@
+/*
+ * Design tokens: the Qaryati palette. Components use
+ * var(--token) only, never a colour value. Two tokens are added to the given
+ * palette so every text pair stays at 4.5:1 in both themes:
+ * --on-accent (text on --accent: white is 4.8:1 in light but 3.8:1 in dark)
+ * and --danger-ink (text on --danger-soft: --danger is 4.2:1 there in dark).
+ * Green text always uses --green-ink; --green is for fills (3.6:1 on the dark page).
+ */
+:root {
+  --page: #ffffff;
+  --soft: #f5f7f5;
+  --line: #e3e8e4;
+  --ink: #1a1f1c;
+  --muted: #5f6b64;
+  --green: #3e7a5a; /* buttons, links, active states, map pins (5.1:1 on white) */
+  --green-ink: #2f6347; /* green text on --green-soft (6.1:1) */
+  --green-soft: #eaf2ec; /* verified chips, selected rows */
+  --on-green: #ffffff;
+  --accent: #d92d20; /* ONE main call to action per screen; white text 4.8:1 */
+  --on-accent: #ffffff;
+  --danger: #b42318;
+  --danger-ink: #b42318;
+  --danger-soft: #fdecea; /* errors, rejected */
+  --warn: #93370d;
+  --warn-soft: #fef0c7; /* unverified, disputed, conflicts */
+  --radius: 12px;
+  --radius-lg: 16px;
+  --font: 'Readex Pro', Tahoma, 'Segoe UI', sans-serif;
+
+  /* Derived from the palette, for floating things only (map popups, menus). */
+  --shadow: 0 8px 24px color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --page: #111613;
+    --soft: #18201b;
+    --line: #26302a;
+    --ink: #eef2ef;
+    --muted: #a3afa7;
+    --green: #3e7a5a;
+    --green-ink: #7cc79a;
+    --green-soft: #1a2a20;
+    --on-green: #ffffff;
+    --accent: #f04438;
+    --on-accent: #111613;
+    --danger: #f04438;
+    --danger-ink: #fda29b;
+    --danger-soft: #3a1a17;
+    --warn: #fdb022;
+    --warn-soft: #2e2410;
+    --shadow: 0 8px 24px color-mix(in srgb, #000000 50%, transparent);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --page: #111613;
+  --soft: #18201b;
+  --line: #26302a;
+  --ink: #eef2ef;
+  --muted: #a3afa7;
+  --green: #3e7a5a;
+  --green-ink: #7cc79a;
+  --green-soft: #1a2a20;
+  --on-green: #ffffff;
+  --accent: #f04438;
+  --on-accent: #111613;
+  --danger: #f04438;
+  --danger-ink: #fda29b;
+  --danger-soft: #3a1a17;
+  --warn: #fdb022;
+  --warn-soft: #2e2410;
+  --shadow: 0 8px 24px color-mix(in srgb, #000000 50%, transparent);
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
