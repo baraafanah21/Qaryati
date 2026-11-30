@@ -418,7 +418,7 @@ export class VillageController {
 | Auth             | The bearer scheme is defined once (`bearer`). Endpoints that need a token add `@ApiBearerAuth('bearer')` (from #10 on).                                                                              |
 | `If-Match`       | `@IfMatch()` documents the header itself.                                                                                                                                                            |
 
-The committed contract is [`docs/api/openapi.json`](api/openapi.json). After changing an endpoint, DTO or decorator, run `npm run openapi:generate` and commit the file: CI fails when it is out of date ([ci.md](ci.md#quality)), and the PR diff shows reviewers exactly how the API changed. Apidog (#59) and the web client (#61) read that file. The generator needs no database or Redis: it boots the app in Nest's preview mode, which builds the routes without creating any provider ([`src/generate-openapi.ts`](../src/generate-openapi.ts)).
+The committed contract is [`docs/api/openapi.json`](api/openapi.json). After changing an endpoint, DTO or decorator, run `npm run openapi:generate` and commit the file: CI fails when it is out of date ([ci.md](ci.md#quality)), and the PR diff shows reviewers exactly how the API changed. Apidog (#58) and the web client (#61) read that file. The generator needs no database or Redis: it boots the app in Nest's preview mode, which builds the routes without creating any provider ([`src/generate-openapi.ts`](../src/generate-openapi.ts)).
 
 ## Current time and new IDs
 
