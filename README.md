@@ -6,7 +6,7 @@ Qaryati is an **API-only backend for structured, sourced knowledge about Palesti
 
 | In scope (v1.0.0)                                                                                                       | Out of scope                                                                  |
 | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| A versioned REST API (`/api/v1`) with an OpenAPI contract and an Apidog workspace                                       | A user interface: the brief makes it optional (issues #61–#64 closed)         |
+| A versioned REST API (`/api/v1`) with an OpenAPI contract and an Apidog workspace                                       | A user interface: not part of v1.0.0; planned for v1.1.0 (#61–#64)            |
 | Villages, 13 kinds of sourced facts, sources, review workflow, conflicts, completeness, village profile, search, nearby | Email verification, password reset, multi-factor authentication               |
 | Accounts with three roles, JWT access tokens and rotating refresh tokens, rate limits, lockout                          | Several API instances and a shared geocoder budget (measured on one instance) |
 | An append-only audit trail of every write                                                                               | Bulk import of external datasets                                              |
@@ -36,7 +36,7 @@ An arrow means "may import the public `index.ts` of". Detail: [docs/architecture
 
 ## Getting started
 
-Prerequisites: **Docker** with Compose v2, **Node.js 24** (`nvm use` reads `.nvmrc`) and Git. Free ports 3000, 5432 and 6379 (or change them in `.env`).
+Prerequisites: **Docker** with Compose v2, **Node.js 24** and Git. Free ports 3000, 5432 and 6379 (or change them in `.env`). `nvm use` below reads `.nvmrc` and needs [nvm](https://github.com/nvm-sh/nvm); without nvm, skip that line if `node -v` already prints `v24`.
 
 ```bash
 git clone https://github.com/baraafanah21/Qaryati.git && cd Qaryati
@@ -60,6 +60,8 @@ DATABASE_OWNER_URL=postgres://qaryati_owner:owner-dev-password@localhost:5433/qa
 ```
 
 The same goes for `API_HOST_PORT` (3000, also `SEED_API_URL`) and `REDIS_HOST_PORT` (6379, also `REDIS_URL`).
+
+**A second copy of the repository on the same machine?** The Compose project is named `qaryati`, so every copy shares the same containers and database volume (and `docker compose down -v` in one deletes the other's data). Give the second copy its own name in its `.env`, for example `COMPOSE_PROJECT_NAME=qaryati-2`, and other host ports.
 
 Try it:
 
@@ -88,7 +90,8 @@ npm run test:unit && npm run test:int && npm run test:e2e
 ## API documentation
 
 - **OpenAPI contract:** [docs/api/openapi.json](docs/api/openapi.json), generated from the code; CI fails if it is stale.
-- **Apidog workspace:** _share link: to be added_ ([how it is built](docs/api/apidog.md)).
+- **Apidog workspace:** https://rjvxq23s60.apidog.io (public, read-only; [how it is built](docs/api/apidog.md)).
+- **Postman collection:** [docs/api/qaryati.postman_collection.json](docs/api/qaryati.postman_collection.json), the sign-in flow and one request per error code, with tests. Run it once against the seeded stack: `npx --yes newman@6 run docs/api/qaryati.postman_collection.json`.
 - **Swagger UI:** `http://localhost:3000/api/docs` when the API runs on the host (`npm run start:dev`); off in the Compose stack, which runs as production.
 
 ## Documentation

@@ -1,6 +1,6 @@
 {
   "name": "qaryati",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "API-only backend for sourced, verifiable knowledge about Palestinian villages",
   "private": true,
   "license": "UNLICENSED",

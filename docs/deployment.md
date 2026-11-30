@@ -34,7 +34,7 @@ What `docker compose up` starts:
 | `migrate` | One-shot: applies every pending migration as the owner role, then exits with code 0.                         |
 | `api`     | The API on port 3000, connected as `qaryati_app`. Starts only after `migrate` succeeded.                     |
 
-The API contract is [api/openapi.json](api/openapi.json); import it into Apidog or any OpenAPI viewer. Swagger UI is **off in the Compose stack**, which runs with `NODE_ENV=production`; it is served at <http://localhost:3000/api/docs> when the API runs on the host with `npm run start:dev` ([development.md](development.md)).
+The API contract is [api/openapi.json](api/openapi.json); it is published in Apidog at <https://rjvxq23s60.apidog.io> ([api/apidog.md](api/apidog.md)). The sign-in flow and one request per error code run with `npx --yes newman@6 run docs/api/qaryati.postman_collection.json`. Swagger UI is **off in the Compose stack**, which runs with `NODE_ENV=production`; it is served at <http://localhost:3000/api/docs> when the API runs on the host with `npm run start:dev` ([development.md](development.md)).
 
 ### Keys on Linux
 

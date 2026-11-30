@@ -4,4 +4,5 @@ node_modules/
 package-lock.json
 migrations/meta/
 docs/api/openapi.json
+docs/api/qaryati.apidog.json
 docs/performance/raw/

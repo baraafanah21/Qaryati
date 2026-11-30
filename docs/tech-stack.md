@@ -411,9 +411,18 @@ Two constraints follow from the table. `@nestjs/swagger` 12 accepts TypeScript u
 - **Version:** 12.x (serves swagger-ui-dist)
 - **Status:** In use (#9): `src/platform/http/openapi.ts`, `src/generate-openapi.ts`, `docs/api/openapi.json`; usage in [kernel.md](kernel.md#documenting-an-endpoint-swagger)
 - **Role:** builds the OpenAPI 3 document from the controllers and the zod schemas (through Standard Schema, see above), serves Swagger UI at `/api/docs` and the JSON at `/api/docs-json` (off by default in production), and lets `npm run openapi:generate` write the committed contract without a database (Nest preview mode). Our helpers add the conventions: `@ApiModule` (tags, `operationId` `<module>_<method>`), `@ApiProblems` (the shared `ProblemDetails` schema), the bearer scheme defined once.
-- **Why:** the API documentation is generated from the same schemas that validate requests, so it cannot drift; the committed `openapi.json` shows API changes in every PR diff and feeds Apidog (#59) and the typed web client (#61). _Maintainability, usability._
+- **Why:** the API documentation is generated from the same schemas that validate requests, so it cannot drift; the committed `openapi.json` shows API changes in every PR diff and feeds Apidog (#58) and any future typed client. _Maintainability, usability._
 - **Alternatives:** a hand-written OpenAPI file: drifts the day after it is written. `nestjs-zod` or `zod-openapi` bridges: unnecessary since Swagger 12 reads Standard Schema itself. Serving the docs in production: publishes the whole API surface and costs startup time for no user benefit.
 - **Cost:** a few decorators per endpoint, and a generated file to commit when the API changes (CI enforces it). Preview mode builds the route table without providers, so the generator must not rely on anything a provider computes.
+
+### Apidog + Postman collection + newman
+
+- **Version:** Apidog (hosted, free plan); collection format Postman v2.1; newman 6 through `npx --yes newman@6`, not a dependency.
+- **Status:** In use (#58): [docs/api/apidog.md](api/apidog.md), `docs/api/qaryati.postman_collection.json`, published at https://rjvxq23s60.apidog.io
+- **Role:** Apidog is the browsable, shareable view of the API, imported from `openapi.json` plus the Postman collection (sign-in flow and one request per error code, with test scripts). newman runs the same collection from the terminal against a seeded local stack.
+- **Why:** the course asks for an Apidog workspace; keeping the flow and error requests in a plain Postman file means they live in Git, review like code and run without an account or a browser. _Usability, testability._
+- **Alternatives:** building the flow by hand in Apidog only: nothing in Git to review or rerun. Swagger UI alone: no saved flow or error catalogue, and it is off in the Compose stack. Adding newman to `devDependencies`: pulls a large tree into every `npm ci` for a script run by hand.
+- **Cost:** the collection is not run in CI (it needs a seeded stack); it is checked by hand before a release. The Apidog web app cannot call localhost because of CORS, so requests from Apidog need its desktop app or browser extension.
 
 ### @nestjs/throttler + our Redis storage
 

@@ -102,7 +102,7 @@ Cost: the id list is passed in memory. That is fine at our scale (hundreds of vi
 
 ## No user interface in v1.0.0
 
-The brief makes the user interface optional, and v1.0.0 is API-only: issues #61–#64 (milestone UI) were closed as out of scope. Clients use the OpenAPI contract ([api/openapi.json](api/openapi.json)) and the Apidog project linked from the README. A future web client would follow the rule written in [ADR-001](adr/0001-modular-monolith-hexagonal-modules.md): HTTP only, through a client generated from `openapi.json`, never importing from `src/`.
+The brief makes the user interface optional, and v1.0.0 is API-only: the user interface is not part of v1.0.0; planned for v1.1.0 (#61–#64). Clients use the OpenAPI contract ([api/openapi.json](api/openapi.json)) and the Apidog project linked from the README. A future web client would follow the rule written in [ADR-001](adr/0001-modular-monolith-hexagonal-modules.md): HTTP only, through a client generated from `openapi.json`, never importing from `src/`.
 
 ## Authentication boundary (#10)
 
@@ -222,7 +222,7 @@ How the configuration works:
 - **One table drives the direction rules.** `ALLOWED` at the top of `.dependency-cruiser.cjs` lists, for each module, the modules it may import. The file generates one `module-dependency-direction` rule per module from it. That table and the "Dependency directions" table on this page must stay identical. Changing a direction means changing both, in the same PR, with a reason (and an ADR if it changes the design).
 - **Type-only imports count** (`tsPreCompilationDeps: true`). `import type { ... } from 'drizzle-orm'` in a domain file is still a violation, because the domain would still be coupled to Drizzle.
 - **Packages that are not installed yet are caught too.** `domain-is-framework-free` matches both `node_modules/<pkg>` and the bare package name, so `drizzle-orm` is blocked in domain code even before #3 installs it.
-- **`src/` and the reference module are checked.** `npm run depcruise` cruises `src` and `test/reference-module`. The layer rules (`domain-is-framework-free`, `application-not-to-outer-layers`, `domain-imports-only-kernel`) match both `src/modules/<m>/` and `test/reference-module/`, so the template the team copies obeys the same rules as a real module. `src/app.module.ts` is outside `src/modules`, so the module rules do not apply to it (rule 5). A web client (`web/`, #61–#64) would sit outside `src/` with its own tooling; it is out of scope for v1.0.0.
+- **`src/` and the reference module are checked.** `npm run depcruise` cruises `src` and `test/reference-module`. The layer rules (`domain-is-framework-free`, `application-not-to-outer-layers`, `domain-imports-only-kernel`) match both `src/modules/<m>/` and `test/reference-module/`, so the template the team copies obeys the same rules as a real module. `src/app.module.ts` is outside `src/modules`, so the module rules do not apply to it (rule 5). A web client (`web/`, #61–#64) would sit outside `src/` with its own tooling; it is not part of v1.0.0; planned for v1.1.0.
 - The CI `quality` job runs dependency-cruiser on every pull request as a required status check (#4).
 
 Each rule was proven by adding a deliberate violation, checking that `npm run depcruise` failed with that rule's name, and removing it: the first six in #2, `domain-imports-only-kernel` and `kernel-is-framework-free` in #9, and in #9 part 2 the layer rules on the reference module plus `reference-module-imports-no-module` and `src-not-to-tests`.
