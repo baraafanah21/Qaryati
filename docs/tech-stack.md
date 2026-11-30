@@ -12,25 +12,26 @@ The main decisions and the alternatives we rejected are recorded in [ADR-002](ad
 
 ## Overview
 
-| Area                       | Technology                                                                                           | Status                                     |
-| -------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Collaboration              | GitHub, GitHub Projects, branch protection + CODEOWNERS, GitHub CLI + jq                             | In use                                     |
-| Runtime and language       | Node.js 24 LTS, TypeScript 6 (strict)                                                                | In use (#2)                                |
-| Framework and architecture | NestJS 12 (+ reflect-metadata, rxjs, @nestjs/cli), hexagonal modules                                 | In use (#2)                                |
-| Code quality               | ESLint, typescript-eslint, Prettier, Husky, lint-staged, commitlint, dependency-cruiser              | In use (#2)                                |
-| Testing                    | Jest, ts-jest, Supertest, @nestjs/testing; nock (HTTP mocks)                                         | In use (#2); nock (#21)                    |
-| Testing (database)         | Testcontainers                                                                                       | In use (#3)                                |
-| Data                       | PostgreSQL 16, PostGIS, pg_trgm, citext, Drizzle ORM, drizzle-kit, node-postgres, two database roles | In use (#3)                                |
-| Transactions               | @nestjs-cls/transactional with our pg adapter                                                        | In use (#9)                                |
-| Cache and queues           | Redis 7, ioredis; lru-cache (in-process)                                                             | Redis in use (#25); lru-cache in use (#19) |
-| Security                   | @nestjs/throttler (Redis storage), helmet                                                            | In use (#25, #42)                          |
-| Metrics                    | prom-client                                                                                          | In use (#43)                               |
-| Configuration              | zod, @nestjs/config                                                                                  | In use (#3)                                |
-| HTTP and observability     | zod request schemas (Standard Schema), nestjs-cls, pino, pino-http, nestjs-pino, pino-pretty         | In use (#9)                                |
-| Events and API docs        | @nestjs/event-emitter, @nestjs/swagger                                                               | In use (#9)                                |
-| Identifiers                | uuid (UUIDv7)                                                                                        | In use (#9)                                |
-| Containers                 | Docker Compose, node:24-slim, postgis/postgis:16-3.5, redis:7.4-alpine                               | In use (#3)                                |
-| CI and supply chain        | GitHub Actions, gitleaks, Dependabot                                                                 | In use (#4)                                |
+| Area                       | Technology                                                                                                                                                                     | Status                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| Collaboration              | GitHub, GitHub Projects, branch protection + CODEOWNERS, GitHub CLI + jq                                                                                                       | In use                                     |
+| Runtime and language       | Node.js 24 LTS, TypeScript 6 (strict)                                                                                                                                          | In use (#2)                                |
+| Framework and architecture | NestJS 12 (+ reflect-metadata, rxjs, @nestjs/cli), hexagonal modules                                                                                                           | In use (#2)                                |
+| Code quality               | ESLint, typescript-eslint, Prettier, Husky, lint-staged, commitlint, dependency-cruiser                                                                                        | In use (#2)                                |
+| Testing                    | Jest, ts-jest, Supertest, @nestjs/testing; nock (HTTP mocks)                                                                                                                   | In use (#2); nock (#21)                    |
+| Testing (database)         | Testcontainers                                                                                                                                                                 | In use (#3)                                |
+| Data                       | PostgreSQL 16, PostGIS, pg_trgm, citext, Drizzle ORM, drizzle-kit, node-postgres, two database roles                                                                           | In use (#3)                                |
+| Transactions               | @nestjs-cls/transactional with our pg adapter                                                                                                                                  | In use (#9)                                |
+| Cache and queues           | Redis 7, ioredis; lru-cache (in-process)                                                                                                                                       | Redis in use (#25); lru-cache in use (#19) |
+| Security                   | @nestjs/throttler (Redis storage), helmet                                                                                                                                      | In use (#25, #42)                          |
+| Metrics                    | prom-client                                                                                                                                                                    | In use (#43)                               |
+| Configuration              | zod, @nestjs/config                                                                                                                                                            | In use (#3)                                |
+| HTTP and observability     | zod request schemas (Standard Schema), nestjs-cls, pino, pino-http, nestjs-pino, pino-pretty                                                                                   | In use (#9)                                |
+| Events and API docs        | @nestjs/event-emitter, @nestjs/swagger                                                                                                                                         | In use (#9)                                |
+| Identifiers                | uuid (UUIDv7)                                                                                                                                                                  | In use (#9)                                |
+| Containers                 | Docker Compose, node:24-slim, postgis/postgis:16-3.5, redis:7.4-alpine                                                                                                         | In use (#3)                                |
+| CI and supply chain        | GitHub Actions, gitleaks, Dependabot                                                                                                                                           | In use (#4)                                |
+| Web client (`web/`)        | Vite, React, React Router, TanStack Query, openapi-typescript + openapi-fetch, Leaflet + react-leaflet (OpenStreetMap tiles), Vitest + Testing Library, Playwright, Readex Pro | In use (#61–#64, v1.1.0)                   |
 
 ---
 
@@ -514,6 +515,92 @@ Two constraints follow from the table. `@nestjs/swagger` 12 accepts TypeScript u
 - **Why:** ships with PostgreSQL, so no new dependency; it shows which statement the time goes to, which the HTTP numbers alone cannot. _Observability._
 - **Alternatives:** `auto_explain` (plans of slow statements, but nothing was slower than 100 ms), log parsing with pgBadger (another tool to install).
 - **Cost:** `shared_preload_libraries` needs a server restart, so it is a separate Compose override and not on by default; a small per-statement overhead while it is on.
+
+---
+
+## Web client
+
+The web client in [`web/`](../web/README.md) (v1.1.0, #61–#64) is a separate npm project with its own `package.json` and lockfile (`save-exact=true`, every version at least two weeks old when added). It shares Node.js 24, TypeScript 6 (strict), and the ESLint and Prettier rules above; the entries below are what it adds.
+
+### Vite + @vitejs/plugin-react
+
+- **Version:** vite 8.x, @vitejs/plugin-react 6.x
+- **Status:** In use (#61), `web/vite.config.ts`
+- **Role:** dev server on port 5173 (the origin `CORS_ORIGINS` allows) and the production build. Also hosts the Vitest configuration.
+- **Why:** instant dev server and a small, standard build for a single-page app; no server rendering is needed for a client that only calls the API. _Development speed._
+- **Alternatives:** Next.js: server rendering and routing conventions we do not need, and a Node server to run. Create React App: unmaintained.
+- **Cost:** `VITE_*` variables are baked in at build time, so a different API URL means a new build.
+
+### React + React Router
+
+- **Version:** react and react-dom 19.x, react-router 8.x
+- **Status:** In use (#61)
+- **Role:** the UI and the six routes (search, village, contribute, pending claim, login, editor, 404). Search, filters, page, editor tab and the open claim live in the URL, so a view can be shared.
+- **Why:** the team's most familiar UI library; React Router's data-free mode is enough because TanStack Query owns server state. _Maintainability._
+- **Alternatives:** Vue or Svelte: smaller, but new to most of the team. TanStack Router: typed routes, one more library to learn.
+- **Cost:** React's bundle size; fine for an internal client.
+
+### TanStack Query
+
+- **Version:** @tanstack/react-query 5.x
+- **Status:** In use (#61)
+- **Role:** server state: caching, request de-duplication (one fact list per village and claim type serves every queue row), loading and error states, invalidation after a review action. Private queries are keyed under `private` and dropped at logout.
+- **Why:** removes hand-written loading and cache code from every screen. _Correctness, development speed._
+- **Alternatives:** plain `useEffect` + `fetch`: race conditions and duplicate requests. Redux Toolkit Query: more setup for the same result.
+- **Cost:** one more concept (query keys) to learn.
+
+### openapi-typescript + openapi-fetch
+
+- **Version:** openapi-typescript 7.x, openapi-fetch 0.17.x
+- **Status:** In use (#61): `npm run api:generate` writes `web/src/api/schema.d.ts`; `npm run api:check` fails CI when it is stale
+- **Role:** types for every path, parameter, body and response, generated from `docs/api/openapi.json`, and a 6 kB fetch client checked against them. One middleware adds the Bearer token and refreshes on a 401 ([web/README.md](../web/README.md#auth)).
+- **Why:** the client cannot use a field name the API does not have: an API change that breaks the client fails `typecheck` once the types are regenerated. Types only, no generated runtime code. _Correctness, interoperability._
+- **Alternatives:** openapi-generator (TypeScript fetch): large generated classes to commit and review. Orval: generates React Query hooks too, more generated code than we want. Hand-written types: drift.
+- **Cost:** openapi-typescript 7 declares `typescript ^5` as a peer; `web/package.json` overrides it to use the project's TypeScript 6 (it only uses the compiler's printer, which did not change). Remove the override when a release accepts 6.
+
+### Leaflet + react-leaflet, OpenStreetMap tiles
+
+- **Version:** leaflet 1.9.x, react-leaflet 5.x, @types/leaflet 1.9.x
+- **Status:** In use (#62, #63)
+- **Role:** the search results map and the village map with nearby villages. Tiles from `tile.openstreetmap.org` with the attribution «© OpenStreetMap contributors»; pins are circle markers coloured through CSS tokens.
+- **Why:** free, no API key, small, and OSM has the village-level detail we show. _Cost, simplicity._
+- **Alternatives:** MapLibre GL: vector tiles need a tile provider or a key. Google Maps: key, billing, terms.
+- **Cost:** the [OSM tile usage policy](https://operations.osmfoundation.org/policies/tiles/) suits light use only: no prefetching, attribution shown, a valid referrer. Heavy public use would need our own tile server or a provider.
+
+### Vitest + Testing Library + jsdom
+
+- **Version:** vitest 5.x, @testing-library/react 16.x, @testing-library/dom 10.x, @testing-library/user-event 14.x, @testing-library/jest-dom 7.x, jsdom 31.x
+- **Status:** In use (#61), `npm test` in CI
+- **Role:** unit tests for the auth middleware (Bearer, one shared refresh, retry, logout on failure), error mapping, URL state and form helpers; component tests for the login form and the review panel with `fetch` stubbed.
+- **Why:** Vitest reuses the Vite configuration, so tests see the same transforms as the app; Testing Library tests what a user sees (roles, labels, text). _Correctness._
+- **Alternatives:** Jest (used by the backend): needs its own TypeScript and CSS transform setup for a Vite project.
+- **Cost:** two test runners in one repository (Jest for the API, Vitest for the client).
+
+### Playwright
+
+- **Version:** @playwright/test 1.x (Chromium)
+- **Status:** In use (#64): `npm run e2e` (smoke test), `npm run screenshots`; local only
+- **Role:** one end-to-end smoke test against the real API and the dev seed (search, village page, login, submit a claim; and the four-eyes message), and the README screenshots at 1440 px and 390 px.
+- **Why:** drives a real browser, so CORS, tokens, routing and the map are all exercised. _Correctness._
+- **Alternatives:** Cypress: heavier, and screenshots at several viewports need plugins.
+- **Cost:** needs the Compose stack and the dev seed, so it is not in CI; each run adds a few claims to the local database.
+
+### React lint plugins
+
+- **Version:** eslint-plugin-react-hooks 7.x, eslint-plugin-react-refresh 0.5.x
+- **Status:** In use (#61), `web/eslint.config.mjs` (the backend's rules plus these)
+- **Role:** the rules of hooks, no `setState` directly in effects, and fast-refresh-safe exports.
+- **Why:** hook mistakes are the most common React bug and the compiler cannot see them. _Correctness._
+- **Alternatives:** eslint-plugin-jsx-a11y: its current release does not support ESLint 10, so accessibility is covered by Testing Library queries by role and label, and by a keyboard pass instead.
+- **Cost:** none worth noting.
+
+### Readex Pro (Google Fonts)
+
+- **Status:** In use (#61), loaded in `web/index.html` (400, 500, 600, 700)
+- **Role:** the one typeface of the UI, Arabic and Latin. Numbers use tabular figures.
+- **Why:** designed for Arabic and Latin together, readable at small sizes. _Usability._
+- **Alternatives:** self-hosting the font files: no third-party request, more files to maintain.
+- **Cost:** a request to Google Fonts on first load; Tahoma and Segoe UI are the fallbacks.
 
 ---
 

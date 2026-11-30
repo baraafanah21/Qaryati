@@ -1,17 +1,18 @@
 # Qaryati
 
-Qaryati is an **API-only backend for structured, sourced knowledge about Palestinian villages**: names and their origins, administrative affiliation, location and geography, population history, history and heritage, landmarks, economy and facilities. Researchers and contributors submit facts, editors review them, and anyone can read what has been verified, together with where it comes from.
+Qaryati is a **backend for structured, sourced knowledge about Palestinian villages**: names and their origins, administrative affiliation, location and geography, population history, history and heritage, landmarks, economy and facilities. Researchers and contributors submit facts, editors review them, and anyone can read what has been verified, together with where it comes from. Since v1.1.0 it has a web client in Arabic ([Web client](#web-client)); the API is unchanged since v1.0.0.
 
 ## Scope
 
-| In scope (v1.0.0)                                                                                                       | Out of scope                                                                  |
+| In scope (v1.1.0)                                                                                                       | Out of scope                                                                  |
 | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| A versioned REST API (`/api/v1`) with an OpenAPI contract and an Apidog workspace                                       | A user interface: not part of v1.0.0; planned for v1.1.0 (#61–#64)            |
-| Villages, 13 kinds of sourced facts, sources, review workflow, conflicts, completeness, village profile, search, nearby | Email verification, password reset, multi-factor authentication               |
-| Accounts with three roles, JWT access tokens and rotating refresh tokens, rate limits, lockout                          | Several API instances and a shared geocoder budget (measured on one instance) |
-| An append-only audit trail of every write                                                                               | Bulk import of external datasets                                              |
+| A versioned REST API (`/api/v1`) with an OpenAPI contract and an Apidog workspace                                       | Email verification, password reset, multi-factor authentication               |
+| Villages, 13 kinds of sourced facts, sources, review workflow, conflicts, completeness, village profile, search, nearby | Several API instances and a shared geocoder budget (measured on one instance) |
+| Accounts with three roles, JWT access tokens and rotating refresh tokens, rate limits, lockout                          | Bulk import of external datasets                                              |
+| An append-only audit trail of every write                                                                               |                                                                               |
 | Geocoding suggestions from an external API (Nominatim) behind a resilient port                                          |                                                                               |
 | Load tests (k6), one measured optimization, Docker Compose deployment                                                   |                                                                               |
+| A web client in Arabic (`web/`, v1.1.0): search with a map, village profiles, contributions, the editor queue (#61–#64) |                                                                               |
 
 **Data quality in one paragraph.** Sources about these villages disagree, so Qaryati never stores a single overwritable value. Every fact is a **claim** with a source, an author and a review state. A claim becomes public only after an editor **other than its author** verifies it (four eyes), and nothing is verified without a source. Each question ("population in 1945, census") can have many claims but at most one **preferred** claim, which is what readers see; the others remain as evidence. Conflicting values are listed by a query, never hidden or resolved automatically, corrections are new claims that point at the old ones, and every write lands in an append-only audit log in the same transaction. Details: [docs/data-quality.md](docs/data-quality.md).
 
@@ -87,6 +88,16 @@ npm run db:check && npm run db:drift && npm run openapi:check
 npm run test:unit && npm run test:int && npm run test:e2e
 ```
 
+## Web client
+
+Since v1.1.0, [`web/`](web/README.md) holds the web client: a Vite + React + TypeScript app in Arabic (right to left) with village search on an OpenStreetMap map, the village profile with every fact's source, sign-in, the contribute form and the editor's review queue. It talks to the API over HTTP only, through a client generated from `docs/api/openapi.json`, and is its own npm project with its own CI job (`web`). With the stack running and seeded:
+
+```bash
+cd web && npm ci && npm run dev   # http://localhost:5173
+```
+
+How to run, configure and test it, the auth trade-off and screenshots: [web/README.md](web/README.md).
+
 ## API documentation
 
 - **OpenAPI contract:** [docs/api/openapi.json](docs/api/openapi.json), generated from the code; CI fails if it is stale.
@@ -108,6 +119,7 @@ npm run test:unit && npm run test:int && npm run test:e2e
 | Performance: load tests and optimization    | [docs/performance.md](docs/performance.md), [baseline](docs/performance/baseline.md)                                                                                                                                                                                                                                                                                                                        |
 | Deployment and configuration                | [docs/deployment.md](docs/deployment.md), [docs/configuration.md](docs/configuration.md)                                                                                                                                                                                                                                                                                                                    |
 | Caching, logging, configuration, testing    | [docs/engineering-decisions.md](docs/engineering-decisions.md)                                                                                                                                                                                                                                                                                                                                              |
+| Web client                                  | [web/README.md](web/README.md)                                                                                                                                                                                                                                                                                                                                                                              |
 | Development, scripts, tests                 | [docs/development.md](docs/development.md)                                                                                                                                                                                                                                                                                                                                                                  |
 | Git workflow and CI                         | [docs/workflow.md](docs/workflow.md), [docs/ci.md](docs/ci.md)                                                                                                                                                                                                                                                                                                                                              |
 | Technology stack and reasons                | [docs/tech-stack.md](docs/tech-stack.md)                                                                                                                                                                                                                                                                                                                                                                    |

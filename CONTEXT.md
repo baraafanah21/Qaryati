@@ -6,7 +6,7 @@ Talk to the human in Arabic. Write everything in the repository and on GitHub in
 
 ## Project
 
-Qaryati is an API-only NestJS backend for sourced, verifiable knowledge about Palestinian villages. University project, 5 members, deadline 2026-12-01. The plan is in docs/plan/issues.json; the GitHub issues are the source of truth for scope.
+Qaryati is a NestJS backend (API) for sourced, verifiable knowledge about Palestinian villages, with a web client in web/ since v1.1.0. University project, 5 members, deadline 2026-12-01. The plan is in docs/plan/issues.json; the GitHub issues are the source of truth for scope.
 
 ## Architecture rules (enforced by dependency-cruiser in CI)
 
@@ -14,7 +14,7 @@ Qaryati is an API-only NestJS backend for sourced, verifiable knowledge about Pa
 - The database enforces keys, foreign keys, NOT NULL and concurrency-critical uniqueness only; allowed values, ranges, formats and workflow rules live in domain code. See docs/data-model.md.
 - Module dependency directions (no cycles; see docs/architecture.md): iam -> none; curation -> iam; audit -> iam (role decorators of its read APIs; it implements the AuditRecorder port from shared; nobody imports audit); village -> iam, curation; population, heritage, economy, geo -> iam, curation, village; profile -> iam, curation, village, population, heritage, economy (read-only composition; nobody imports profile). Every module may import shared.
 - village never depends on content modules. Curation reaches content modules only through the ClaimTypeHandlers they register with its ClaimTypeRegistry (projection hook, called inside the review transaction).
-- v1.0.0 is API-only: the web client is not part of v1.0.0; planned for v1.1.0 (#61-#64) (the brief makes the UI optional). A future client talks to the API over HTTP only, through a client generated from openapi.json, and never imports from src/.
+- v1.1.0 adds the web client in web/ (#61-#64; the API did not change, so the root package stays 1.0.0 and web/package.json is 1.1.0). It is its own npm project and talks to the API over HTTP only, through types generated from docs/api/openapi.json (npm run api:generate in web/, checked by api:check), and never imports from src/. Its UI text is Arabic; colours only through web/src/styles/tokens.css. Business rules stay in the API. Guide: web/README.md.
 - Inside a module: web -> application -> domain; infrastructure implements ports declared in domain/application.
 - domain is plain TypeScript: no @nestjs, drizzle-orm, pg, ioredis, express, and no imports from web/application/infrastructure. From src/shared and src/platform it may import only src/shared/kernel, which itself imports no npm package.
 - domain and application never call new Date(), Date.now(), randomUUID() or uuid: inject CLOCK and ID_GENERATOR (ESLint enforces it).
