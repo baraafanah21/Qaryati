@@ -1,0 +1,270 @@
+.search-hero {
+  padding-block: 32px 8px;
+}
+
+.search-hero__lead {
+  max-width: 760px;
+  margin-top: 10px;
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.search-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+  padding-block: 24px 48px;
+}
+
+.search-results {
+  flex: 1 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.search-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.search-form__row {
+  display: flex;
+  gap: 8px;
+}
+
+.search-form__row .input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--soft);
+}
+
+.search-form__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.search-form__gov {
+  width: auto;
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.search-results__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 4px;
+}
+
+.search-results__title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.search-results__count {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.search-results__sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.village-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.village-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--page);
+}
+
+.village-card:hover {
+  border-color: var(--muted);
+}
+
+.village-card--active,
+.village-card--active:hover {
+  border-color: var(--green);
+  box-shadow: 0 0 0 1px var(--green);
+}
+
+.village-card__avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--green-soft);
+  color: var(--green-ink);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.village-card__avatar--hollow {
+  background: var(--soft);
+  color: var(--ink);
+  border: 2px solid var(--green);
+}
+
+.village-card__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.village-card__link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* The whole card is the link's target; the map button sits above it. */
+.village-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.village-card__link:focus-visible {
+  outline: none;
+}
+
+.village-card:has(.village-card__link:focus-visible) {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.village-card__name {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.village-card__en {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.village-card__meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.village-card__locate {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  fill: var(--muted);
+}
+
+.village-card__locate[aria-pressed='true'] {
+  background: var(--green-soft);
+  fill: var(--green-ink);
+}
+
+.village-card--skeleton {
+  border-style: dashed;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+}
+
+.search-map {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: sticky;
+  top: 16px;
+}
+
+.search-map .pin-map {
+  height: min(760px, calc(100vh - 80px));
+  min-height: 480px;
+}
+
+.map-popup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 180px;
+}
+
+.map-popup__title {
+  font-size: 18px;
+}
+
+.map-popup .btn {
+  margin-top: 6px;
+  color: var(--on-green);
+}
+
+@media (max-width: 1019px) {
+  .search-map {
+    position: static;
+    flex-basis: 100%;
+  }
+
+  .search-map .pin-map {
+    height: 360px;
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 479px) {
+  .search-form__gov {
+    flex: 1 1 100%;
+  }
+
+  .village-card {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .village-card__avatar {
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
+  }
+}
