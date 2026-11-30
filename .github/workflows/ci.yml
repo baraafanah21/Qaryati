@@ -1,6 +1,7 @@
-# CI on every pull request and on main. The five job ids are the required
-# status checks on main (scripts/github-bootstrap.sh, REQUIRED_CHECKS); renaming
-# a job means updating that list in the same PR. Every job and how to run it
+# CI on every pull request and on main. The ids of the five backend jobs are
+# the required status checks on main (scripts/github-bootstrap.sh,
+# REQUIRED_CHECKS); renaming one means updating that list in the same PR. The
+# web job is not in that list yet. Every job and how to run it
 # locally: docs/ci.md.
 name: CI
 
@@ -76,6 +77,39 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:unit
+
+  # The web client (web/, its own package.json and lockfile). The Playwright
+  # smoke test needs the Compose stack and runs locally only (web/README.md).
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      # Regenerates src/api/schema.d.ts from docs/api/openapi.json and fails if
+      # the committed file differs, like the backend's OpenAPI drift check.
+      - name: API types up to date
+        run: npm run api:check
+      - name: ESLint
+        run: npm run lint
+      - name: Prettier
+        run: npm run format:check
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Vitest
+        run: npm test
+      - name: Vite build
+        run: npm run build
 
   # Testcontainers uses the runner's Docker to start PostGIS.
   integration:

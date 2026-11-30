@@ -6,3 +6,5 @@ migrations/meta/
 docs/api/openapi.json
 docs/api/qaryati.apidog.json
 docs/performance/raw/
+# The web client checks itself (cd web && npm run format:check), with this repo's .prettierrc.json.
+web/
