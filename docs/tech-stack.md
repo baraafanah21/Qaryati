@@ -29,6 +29,7 @@ The main decisions and the alternatives we rejected are recorded in [ADR-002](ad
 | HTTP and observability     | zod request schemas (Standard Schema), nestjs-cls, pino, pino-http, nestjs-pino, pino-pretty                                                                                   | In use (#9)                                |
 | Events and API docs        | @nestjs/event-emitter, @nestjs/swagger                                                                                                                                         | In use (#9)                                |
 | Identifiers                | uuid (UUIDv7)                                                                                                                                                                  | In use (#9)                                |
+| Reference data (`data/`)   | pdftotext (poppler-utils), a dependency-free xlsx-to-csv script                                                                                                                | In use (`db:seed:regions`)                 |
 | Containers                 | Docker Compose, node:24-slim, postgis/postgis:16-3.5, redis:7.4-alpine                                                                                                         | In use (#3)                                |
 | CI and supply chain        | GitHub Actions, gitleaks, Dependabot                                                                                                                                           | In use (#4)                                |
 | Web client (`web/`)        | Vite, React, React Router, TanStack Query, openapi-typescript + openapi-fetch, Leaflet + react-leaflet (OpenStreetMap tiles), Vitest + Testing Library, Playwright, Readex Pro | In use (#61–#64, v1.1.0)                   |
@@ -311,6 +312,15 @@ Two constraints follow from the table. `@nestjs/swagger` 12 accepts TypeScript u
 - **Cost:** two connection strings to manage.
 
 ---
+
+### pdftotext (poppler-utils)
+
+- **Version:** whatever the system package provides (poppler-utils 24.02 on Ubuntu 24.04 when the files were made); not an npm dependency, not in CI.
+- **Status:** In use for `npm run db:seed:regions`: `scripts/pcbs/extract.sh` turns two PCBS census tables into text (`data/pcbs/README.md`).
+- **Role:** prints a PDF page range as plain text with `-layout`, which keeps each table row on its own line, so the pure readers in `src/seed/regions/pcbs.ts` can parse it and a reviewer can diff it. It runs once, by hand; the text output is committed and the seed reads only that.
+- **Why:** PCBS publishes census results by locality only as PDF. pdftotext is the standard, scriptable extractor, and the layout mode is what makes the columns readable. _Reproducibility_: anyone can regenerate the files from the committed originals and compare.
+- **Alternatives:** pdf.js or pdf-parse as an npm dependency: the seed would parse the PDF on every run and need a heavier dependency for a one-time step. Typing the numbers by hand: exactly what the regional seed forbids. Tabula or camelot: Java or Python stacks for the same result.
+- **Cost:** one system tool for whoever regenerates the files; its Arabic output is unusable (broken letters and diacritics), so the Arabic names come from the PCBS workbook instead (converted by `scripts/pcbs/xlsx-to-csv.mjs`, Node's zlib only, no dependency).
 
 ## Cache and queues
 

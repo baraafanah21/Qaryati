@@ -101,6 +101,7 @@ The `Dockerfile` builds in two stages. The first compiles TypeScript with dev de
 | `db:drift`           | Fails if a `schema.ts` change has no migration ([ci.md](ci.md#quality))                                                                                                                               | Before pushing; in CI                                |
 | `db:studio`          | Drizzle Studio, a browser UI for the local database                                                                                                                                                   | Looking at data                                      |
 | `db:seed`            | 15 sample villages (illustrative values) through the running API, verified and published; idempotent; refuses production ([seeds](../src/seed/README.md))                                             | After `docker compose up` on an empty database       |
+| `db:seed:regions`    | Real villages of Qalqilya and Nablus, Tammun, Jaba': PCBS census and OSM, through the API; idempotent ([seeds](../src/seed/README.md#npm-run-dbseedregions-sourced-villages))                         | After `db:seed`; `GEO_PROVIDER=nominatim`            |
 | `db:seed:perf`       | 800 deterministic synthetic villages by bulk SQL for the load tests; idempotent; refuses production ([seeds](../src/seed/README.md))                                                                  | Before a k6 run                                      |
 | `perf:up`            | The stack with `docker-compose.perf.yml` (rate limiting off, `pg_stat_statements`, slow-query log) ([performance.md](performance.md))                                                                 | Before a k6 run                                      |
 | `perf:read`          | k6 read-heavy scenario in Docker; summary and top statements to `docs/performance/raw/`                                                                                                               | Measuring                                            |
@@ -171,7 +172,7 @@ src/
     web/ application/ domain/ infrastructure/
     infrastructure/persistence/schema.ts   the module's tables (all but profile)
     README.md             responsibility, data, API, dependencies
-  seed/                   development seeds: db:seed (through the API) and db:seed:perf (bulk SQL); not a module
+  seed/                   development seeds: db:seed and db:seed:regions (API), db:seed:perf (bulk SQL); not a module
 test/                     integration and e2e tests; support/ starts the test database and holds test doubles
   reference-module/       the example module to copy (Widget), test-only
 docs/api/openapi.json     the generated API contract (committed; CI checks it)

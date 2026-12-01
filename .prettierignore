@@ -8,3 +8,5 @@ docs/api/qaryati.apidog.json
 docs/performance/raw/
 # The web client checks itself (cd web && npm run format:check), with this repo's .prettierrc.json.
 web/
+# Raw answers of external sources, kept byte for byte as fetched (data/osm/README.md).
+data/osm/*.json

@@ -49,6 +49,7 @@ sudo chown 1000 secrets/jwt-private.pem  # Linux only, if the script asks: the A
 docker compose up -d --build --wait  # PostGIS, Redis, migrations, API
 curl localhost:3000/api/v1/health/ready  # {"status":"ok","checks":{"database":"up","redis":"up"}}
 npm run db:seed        # 15 sample villages and three accounts (password: qaryati-seed-password)
+npm run db:seed:regions  # optional, ~3½ min: 94 real villages from PCBS and OSM (API with GEO_PROVIDER=nominatim)
 ```
 
 **Port already in use?** If `docker compose up` says `address already in use` (often a local PostgreSQL on 5432), pick another host port in `.env` and use it in the two URLs that point at it, then run `docker compose up` again:
