@@ -27,6 +27,10 @@ A source (`source` table, curation) is a book, article, census, government datas
 - Every published fact in the profile carries its provenance: `claimId`, `source` (`id`, `title`, `reliability`), `sourceLocator` and `verifiedAt`.
 - A location accepted from the geocoder gets an `EXTERNAL_API` source for the provider and the provider's reference as locator ([external-api.md](external-api.md)).
 
+### Example: a dataset from real sources
+
+`npm run db:seed:regions` ([seeds README](../src/seed/README.md#npm-run-dbseedregions-sourced-villages)) shows the model with real sources instead of the dev seed's illustrative ones. It writes the villages of the Qalqilya and Nablus governorates, plus Tammun and Jaba', through the API, and every value comes from a file kept in [`data/`](../data/pcbs/README.md). Each source is one `source` record: the PCBS Palestinian Localities Guidance 2017 (names, governorate), the PCBS census summaries of 2017 and 2007 (population, reliability 5), and OpenStreetMap Nominatim (location, reliability 3). Each claim's locator points to the exact row: `locality code 150765`, `Table 29, locality code 150765`, or the OSM object (`way/265642951`). The author submits and the editor verifies, so every value has been seen by two accounts and is written in the audit log. A value no file gives is simply left out: Khirbet Tana has no row in the 2007 table, so it has a 2017 census claim and no 2007 one. When the two censuses disagree on what a locality code covers, the 2007 figure is dropped instead of reconciled. A location is accepted only when the suggestion's name matches PCBS and its point lies inside the governorate's OSM boundary.
+
 ## Review workflow and four eyes
 
 ```mermaid

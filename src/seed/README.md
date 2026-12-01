@@ -1,11 +1,12 @@
 # Seeds (`src/seed`)
 
-Two development tools that fill a local database. Both **refuse to run with `NODE_ENV=production`** (`production-guard.ts`), read their settings through `src/config/seed-env.ts` ([configuration.md](../../docs/configuration.md#seeds)), and are idempotent: run them as often as you like.
+Three development tools that fill a local database. All **refuse to run with `NODE_ENV=production`** (`production-guard.ts`), read their settings through `src/config/seed-env.ts` ([configuration.md](../../docs/configuration.md#seeds)), and are idempotent: run them as often as you like.
 
-| Command                | Writes                                                                                    | How                                                       | Audited                         |
-| ---------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------- |
-| `npm run db:seed`      | 15 well-known villages with every kind of fact, verified and published                    | **through the HTTP API** of the running stack             | yes, by the API itself          |
-| `npm run db:seed:perf` | 800 synthetic villages (`PERF_SEED_VILLAGES`) for the k6 load tests (docs/performance.md) | bulk SQL as the owner role (`jsonb_to_recordset` batches) | no: a fixture loader on purpose |
+| Command                   | Writes                                                                                              | How                                                       | Audited                         |
+| ------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------- |
+| `npm run db:seed`         | 15 well-known villages with every kind of fact, verified and published                              | **through the HTTP API** of the running stack             | yes, by the API itself          |
+| `npm run db:seed:regions` | 94 **real** villages of Qalqilya and Nablus, plus Tammun and Jaba', every value from a cited source | **through the HTTP API** of the running stack             | yes, by the API itself          |
+| `npm run db:seed:perf`    | 800 synthetic villages (`PERF_SEED_VILLAGES`) for the k6 load tests (docs/performance.md)           | bulk SQL as the owner role (`jsonb_to_recordset` batches) | no: a fixture loader on purpose |
 
 ## `npm run db:seed`: sample villages
 
@@ -24,6 +25,29 @@ Why through the API: every domain rule, every audit entry (`claim.submitted`, `c
 **Idempotent:** accounts are registered once (409 is fine), sources are found by their unique title, and a village whose slug exists is skipped whole. If a run is interrupted in the middle of a village, that village stays a draft and is skipped later: reset the database (`docker compose down -v`) to seed it again.
 
 The three accounts share the password `qaryati-seed-password` (development only), so you can log in as an author, an editor or an administrator.
+
+## `npm run db:seed:regions`: sourced villages
+
+**Unlike `db:seed`, this data is real.** Every value comes from a file kept in the repository, and every claim cites it with a locator. A value no file gives is left out, never estimated.
+
+Needs the stack running, `npm run db:seed` done first (it reuses its three accounts and says so if they are missing), and the API started with the real geocoder: `GEO_PROVIDER=nominatim` and a generic `GEO_USER_AGENT` ([configuration.md](../../docs/configuration.md#geocoding)), for example `GEO_PROVIDER=nominatim GEO_USER_AGENT='Qaryati/1.0 (university project)' docker compose up -d --build --wait`. With the stub geocoder, villages are still created, but none gets a location. A run takes about **3½ minutes** (one geocoder call per second, plus about 1 500 API requests).
+
+| Fact                                            | Source record (`POST /sources`)                                                                      | Reliability | Locator                          |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------- | -------------------------------- |
+| Arabic and English `CURRENT` names, governorate | PCBS, _Palestinian Localities Guidance 2017_ (`GOV_DATASET`, [data/pcbs](../../data/pcbs/README.md)) | 5           | `locality code 150680`           |
+| Population 2017, `CENSUS`                       | PCBS, _Census 2017: Census Final Results - Summary (Updated Version)_, 2018 (`CENSUS`), Table 29     | 5           | `Table 29, locality code 150680` |
+| Population 2007, `CENSUS`                       | PCBS, _Census 2007: Census Final Results in The West Bank - Summary_, 2008 (`CENSUS`), Table 26      | 5           | `Table 26, locality code 150680` |
+| Location, `APPROXIMATE`                         | _OpenStreetMap Nominatim_ (`EXTERNAL_API`), through the app's own geocoding flow                     | 3           | the OSM object, `way/265642951`  |
+
+**What is selected** (`regional-localities.ts`, pure, unit-tested): every locality of the guide in the Qalqilya and Nablus governorates, plus Tammun (50755, Tubas) and Jaba' (10605, Jenin; the guide's other Jaba', 401935, is in the Jerusalem governorate). Not seeded: the cities of Nablus (150920) and Qalqiliya (201040), and the refugee camps the guide lists as camps ('Ein Beit el Ma, 'Askar old and new, Balata). Rows are joined on the PCBS locality code; the readers check females + males = total on every census row. Two codes changed between the censuses, so their 2007 totals are left out: 151220 (2007 "Ar Rajman", 2017 "Ar Rajman and Ad Dawa") and 151311 (2007 "Tall al Khashaba", 2017 "Alttawel and Tall al Khashaba"). Ar Rajman and Ad Dawa has no row in Table 29, and Khirbet Tana and Khirbet Sarra have none in Table 26, so those claims are simply missing. Every village is `INHABITED`: the guide lists only localities where people live (its info page).
+
+**Location:** `seed-admin` asks for suggestions (`POST /villages/{id}/geocode-suggestions`) and accepts one (`.../accept`), and `seed-editor` verifies it. The geocoding endpoints are for editors, so the contributor `seed-author` cannot. A suggestion is accepted only when its own name (the first part of Nominatim's display name) equals the PCBS Arabic or English name under the village module's `normalizeName`, **and** its point lies inside the OpenStreetMap boundary of the village's governorate ([data/osm](../../data/osm/README.md); `geocode-match.ts`, `governorate-boundaries.ts`). OSM tags the Palestinian governorates `boundary=disputed`, so Nominatim's address never names them, and the polygon is the only way to tell the Burqa of Nablus from the one near Ramallah. A 502 from the geocoder (breaker open, busy) is waited out three times, 31 s apart. No match means no location, and the village is listed in the report.
+
+**Who writes what:** `seed-author` submits names, the governorate and population, and `seed-editor` verifies every claim (four eyes) and publishes. The source records are created by `seed-author` with the fields copied from the files. The Nominatim record has the URL the geo module cites (`https://nominatim.openstreetmap.org`), so accepting a suggestion cites it instead of creating one with the default reliability 2. The seed warns if the API cites another record.
+
+**Idempotent:** a village is skipped whole when its slug exists, or when a village of the same governorate has the same Arabic name (`normalizeName`). A second run creates nothing. Slugs come from the PCBS English name (apostrophes dropped, other characters to `-`), so the dev seed's `sebastia` and PCBS's `sabastiya` are the same village, caught by the Arabic name.
+
+**Result on a fresh stack** (2026-12-01): 94 villages created (Nablus 60, Qalqilya 32, Tubas 1, Jenin 1), 68 of them with a location. Skipped as already there: `beit-furik`, `kafr-qaddum` (slug), `sabastiya` (same Arabic name as `sebastia`). Without a location (26), because no suggestion was named exactly as PCBS writes the name (OSM spells it differently, e.g. "Bait Iba", "Jayyous", "ماداما", or only a school or road came back), because the only match lies outside the governorate's OSM polygon (Jalud, Al Lubban ash Sharqiya, 'Ammuriya, Khirbet Sarra are in OSM's Mate Binyamin area), or because nothing was found (Ar Rajman and Ad Dawa, Alttawel and Tall al Khashaba, Arab Al-Khouleh). The run prints each one with the candidates it rejected.
 
 ## `npm run db:seed:perf`: synthetic villages
 
@@ -44,6 +68,6 @@ Needs only the database. It writes, for each village (`perf-generator.ts`, fixed
 
 ## Tests
 
-- Unit: `production-guard.spec.ts`, `dev/seed-api-client.spec.ts` (429 + `Retry-After`, retry limit, problem details), `perf/perf-generator.spec.ts` (determinism, unique valid slugs, values inside the domain rules, seeded governorates and products).
+- Unit: `production-guard.spec.ts`, `dev/seed-api-client.spec.ts` (429 + `Retry-After`, retry limit, problem details), `regions/pcbs.spec.ts` (the PCBS readers on lines copied from the real files), `regions/regional-localities.spec.ts` (selection, skips, slugs), `regions/geocode-match.spec.ts` and `regions/governorate-boundaries.spec.ts` (name and polygon checks, with the two real Burqas), `perf/perf-generator.spec.ts` (determinism, unique valid slugs, values inside the domain rules, seeded governorates and products).
 - Integration: `test/seed/perf-seed.int-spec.ts`: rows per table, a second run inserts nothing, only verified preferred four-eyes claims, projections equal their claims.
 - E2E: `test/seed/dev-seed.e2e-spec.ts`: the real app over HTTP, run twice (the second run changes nothing), published profile with sourced facts, audit entries by author and editor.

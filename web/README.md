@@ -16,6 +16,20 @@ The web client of Qaryati: search villages on a map, read a village's sourced pr
 
 Screenshots are taken with Playwright at 1440 px and 390 px against the dev seed (`npm run screenshots`). The editor dark view is [editor-desktop-dark.png](docs/screenshots/editor-desktop-dark.png).
 
+### With the sourced villages (`npm run db:seed:regions`)
+
+The same screens with the real PCBS and OpenStreetMap data of the regional seed ([src/seed/README.md](../src/seed/README.md#npm-run-dbseedregions-sourced-villages)): 1440 px at device scale factor 2, full page, in [`docs/screens/`](docs/screens/). Regenerate them with `npx playwright test --project=regions-screens` after `npm run db:seed` and `npm run db:seed:regions`.
+
+| Search filtered to Qalqilya (`/?governorate=qalqilya`)                        | Search filtered to Nablus (`/?governorate=nablus`)                        |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| ![Search, Qalqilya governorate](docs/screens/search-governorate-qalqilya.png) | ![Search, Nablus governorate](docs/screens/search-governorate-nablus.png) |
+
+| Tammun (`/villages/tammun`)                        | Jaba', Jenin governorate (`/villages/jaba`)     |
+| -------------------------------------------------- | ----------------------------------------------- |
+| ![Village Tammun](docs/screens/village-tammun.png) | ![Village Jaba'](docs/screens/village-jaba.png) |
+
+The map of a search shows the pins of the current page of results only (10 villages), so a governorate's pins are spread over its result pages.
+
 ## Run it
 
 Prerequisites: the backend's (Docker with Compose v2, Node.js 24). At the repository root, start the API and load the sample data ([root README](../README.md#getting-started)):

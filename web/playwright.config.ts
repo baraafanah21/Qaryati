@@ -30,5 +30,10 @@ export default defineConfig({
       testMatch: /screenshots\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      name: 'regions-screens',
+      testMatch: /regions-screens\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
   ],
 });
