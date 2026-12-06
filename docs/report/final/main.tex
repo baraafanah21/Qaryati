@@ -1,0 +1,250 @@
+% Qaryati: final project report.
+% Build: latexmk -pdf main.tex
+% Every figure and number comes from the repository (main at a6d1b7b), git history or gh;
+% see facts.md. Sections follow the instructor's grading order.
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------- layout and fonts
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{textcomp}
+\usepackage{amssymb}
+\usepackage[hyphens]{url}
+
+% ---------------------------------------------------------------- palette (figures only)
+% Colour-blind safe (Okabe-Ito based); every figure also uses labels or line
+% styles, so it reads in greyscale print.
+\usepackage{xcolor}
+\definecolor{cBlue}{HTML}{0072B2}   % primary element of a figure
+\definecolor{cOrange}{HTML}{E69F00} % second series / external systems
+\definecolor{cGreen}{HTML}{009E73}  % success, verified, "after"
+\definecolor{cRed}{HTML}{D55E00}    % errors, rejected, "before"
+\definecolor{cPurple}{HTML}{CC79A7} % security, auth
+\definecolor{cSky}{HTML}{56B4E9}    % data stores
+\definecolor{cGrey}{HTML}{6B6B6B}   % context, secondary text
+
+% ---------------------------------------------------------------- figures
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes,fit,calc,backgrounds,patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% Shared TikZ styles, so every figure uses one vocabulary.
+\tikzset{
+  >={Stealth[length=2.2mm]},
+  every picture/.style={font=\small},
+  box/.style={draw=cBlue, fill=cBlue!12, thick, rounded corners=2pt, align=center,
+              inner sep=4pt, minimum height=8mm},
+  ctx/.style={draw=cGrey, fill=cGrey!10, thick, rounded corners=2pt, align=center,
+              inner sep=4pt, minimum height=8mm},
+  store/.style={draw=cSky!80!black, fill=cSky!15, thick, cylinder, shape border rotate=90,
+                aspect=0.18, align=center, inner sep=3pt, minimum height=11mm},
+  ext/.style={draw=cOrange!90!black, fill=cOrange!15, thick, rounded corners=6pt,
+              align=center, inner sep=4pt, minimum height=8mm, dashed},
+  sec/.style={draw=cPurple!90!black, fill=cPurple!15, thick, rounded corners=2pt,
+              align=center, inner sep=4pt, minimum height=8mm},
+  ok/.style={draw=cGreen!90!black, fill=cGreen!15, thick, rounded corners=2pt,
+             align=center, inner sep=4pt, minimum height=8mm},
+  bad/.style={draw=cRed, fill=cRed!12, thick, rounded corners=2pt, align=center,
+              inner sep=4pt, minimum height=8mm},
+  dep/.style={->, thick, draw=cBlue!80!black},
+  impl/.style={->, thick, dashed, draw=cGrey},
+  note/.style={font=\small, text=cGrey, align=left},
+  lbl/.style={font=\small, fill=white, inner sep=1.5pt},
+}
+
+% ---------------------------------------------------------------- code listings
+\usepackage{listings}
+\lstdefinelanguage{TypeScript}{
+  morekeywords={abstract,as,async,await,boolean,break,case,catch,class,const,constructor,
+    continue,default,else,enum,export,extends,false,finally,for,from,function,get,if,
+    implements,import,in,instanceof,interface,let,new,null,number,private,protected,
+    public,readonly,return,set,static,string,super,switch,this,throw,true,try,type,
+    typeof,undefined,var,void,while},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]",
+  morestring=[b]`,
+}
+\lstdefinelanguage{JSON}{
+  morestring=[b]",
+  literate={:}{{{\color{cGrey}:}}}1 {,}{{{\color{cGrey},}}}1,
+}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{cBlue!80!black}\bfseries,
+  commentstyle=\color{cGrey}\itshape,
+  stringstyle=\color{cGreen!60!black},
+  numbers=left, numberstyle=\tiny\color{cGrey}, numbersep=6pt,
+  frame=lines, framerule=0.4pt, rulecolor=\color{black!30},
+  backgroundcolor=\color{black!3},
+  xleftmargin=1.5em, framexleftmargin=1.5em,
+  breaklines=true, breakatwhitespace=true, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, tabsize=2, captionpos=b,
+}
+
+% ---------------------------------------------------------------- notes for the final edit
+% Black-on-grey boxes, so the draft stays black and white.
+\usepackage[color=black!8, bordercolor=black!60, linecolor=black!60, textsize=footnotesize]{todonotes}
+\setlength{\marginparwidth}{2.2cm}
+% A one-line note that fits in a table cell (also listed in the list of open items).
+% \todoprop{feature}: the proposal check of section 7, listed with the feature's name.
+\newcommand{\todoprop}[1]{\fcolorbox{black!60}{black!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright\footnotesize confirm not in the proposal}}\addcontentsline{tdo}{todo}{Confirm not in the proposal: #1}}
+\newcommand{\todocell}[1]{\fcolorbox{black!60}{black!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright\footnotesize #1}}\addcontentsline{tdo}{todo}{#1}}
+
+% ---------------------------------------------------------------- links and references
+\usepackage{needspace}
+\usepackage{etoolbox}
+% No heading alone at the bottom of a page.
+\pretocmd{\section}{\needspace{8\baselineskip}}{}{}
+\pretocmd{\subsection}{\needspace{6\baselineskip}}{}{}
+\usepackage{dirtree}
+\usepackage[colorlinks=true, linktoc=page, linkcolor=cBlue!70!black, citecolor=cBlue!70!black,
+            urlcolor=cBlue!70!black,
+            pdfauthor={Baraa Afanah, Ali Khalil, Hamam Baniowda, Momen Aydi, Yahya Kanaan},
+            pdftitle={Qaryati: final project report},
+            pdfsubject={Advanced Software Engineering (10636512), An-Najah National University},
+            pdfkeywords={Qaryati, Palestinian villages, provenance, claims, NestJS, PostgreSQL}]{hyperref}
+\usepackage[open, openlevel=1, numbered]{bookmark}
+\usepackage[capitalise,noabbrev]{cleveref}
+\crefname{lstlisting}{Listing}{Listings}
+\Crefname{lstlisting}{Listing}{Listings}
+
+% Identifiers, paths and endpoints: monospace that may break at / . _ - :
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\do\_\do\-\do\:\do\{\do\}\do\|}
+\makeatother
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\Urlmuskip=0mu plus 0.3mu
+% Code with spaces (url-based \code drops spaces): plain \texttt, escape _ { } by hand.
+\newcommand{\cmd}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{2.5em}
+
+% Headings in sentence case, black.
+\setcounter{tocdepth}{2}
+\captionsetup{font=small, labelfont=bf, width=0.95\textwidth}
+\captionsetup[sub]{font=small}
+\setlist{itemsep=2pt, topsep=4pt}
+\renewcommand{\arraystretch}{1.15}
+
+% LaTeX logo at the bottom right of every page after the cover.
+\newif\ifpagelogo
+\AddToHook{shipout/foreground}{%
+  \ifpagelogo
+    \put(\paperwidth-2.5cm,-\paperheight+1.2cm){\makebox[0pt][r]{\normalsize\LaTeX}}%
+  \fi}
+
+% Public links, used on the links page and in the text.
+\newcommand{\repourl}{https://github.com/baraafanah21/Qaryati}
+
+\begin{document}
+
+\newcommand{\reporttitle}{Final project report}
+\input{cover}
+\pagelogotrue
+
+% ================================================================ links and abstract
+\pagenumbering{roman}
+\setcounter{page}{2}
+\section*{Project links}
+\pdfbookmark[1]{Project links}{links}
+Every link below is public and needs no account.
+
+\medskip
+{\footnotesize
+\noindent\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X@{}}
+  \toprule
+  What & Link \\
+  \midrule
+  Repository              & \url{https://github.com/baraafanah21/Qaryati} \\
+  Release v1.1.0          & \url{https://github.com/baraafanah21/Qaryati/releases/tag/v1.1.0} \\
+  Release v1.0.0 (API)    & \url{https://github.com/baraafanah21/Qaryati/releases/tag/v1.0.0} \\
+  This report (PDF)       & \url{https://github.com/baraafanah21/Qaryati/blob/main/docs/report/qaryati-final-report.pdf} \\
+  Progress report (PDF)   & \url{https://github.com/baraafanah21/Qaryati/blob/main/docs/report/qaryati-progress-report.pdf} \\
+  API documentation       & \url{https://rjvxq23s60.apidog.io} (Apidog, read-only) \\
+  OpenAPI contract        & \url{https://github.com/baraafanah21/Qaryati/blob/main/docs/api/openapi.json} \\
+  Postman collection      & \url{https://github.com/baraafanah21/Qaryati/blob/main/docs/api/qaryati.postman_collection.json} \\
+  Documentation index     & \url{https://github.com/baraafanah21/Qaryati/blob/main/docs/README.md} \\
+  Decision records & \url{https://github.com/baraafanah21/Qaryati/tree/main/docs/adr} \\
+  \bottomrule
+\end{tabularx}
+}
+
+\medskip
+The system has no public deployment. It runs on a developer's machine with Docker Compose;
+\cref{app:running} gives the commands.
+
+\vspace{0.6cm}
+\section*{Abstract}
+\pdfbookmark[1]{Abstract}{abstract}
+Sources about Palestinian villages disagree on names, dates and population figures, and a
+system that keeps one editable value per fact loses that disagreement at the first
+overwrite. Qaryati is a REST API, with a small Arabic web client, that stores every fact
+about a village as a \emph{claim}: a value with a source, an author and a review state. A
+claim becomes public only after an editor other than its author verifies it, each question
+has at most one preferred claim, conflicting values are listed by a query instead of being
+resolved silently, and every write is recorded in an append-only audit trail in the same
+transaction. The backend is a modular monolith of nine NestJS modules on PostgreSQL~16,
+PostGIS and Redis, and CI checks the module boundaries. The API has 82 operations, an
+OpenAPI contract generated from the code, RS256 access tokens and rotating refresh tokens.
+Geocoding suggestions come from Nominatim behind a port with a timeout, retries, a circuit
+breaker, a rate limiter and a cache. Load tests showed that search used most of the
+database time; counting results in the page statement raised read throughput at saturation
+by 31\%. A seed of 94 real villages, taken from PCBS census files and checked against
+OpenStreetMap boundaries, shows the provenance model on real data. The report follows the
+grading order: technologies, architecture, database, external APIs, the repository, how
+the system solves the problem, and the features added beyond the proposal.
+
+\clearpage
+\pdfbookmark[1]{Contents}{contents}
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+\input{sections/00-introduction}
+\input{sections/01-technologies}
+\input{sections/02-architecture}
+\input{sections/03-database}
+\input{sections/04-external-apis}
+\input{sections/05-repository}
+\input{sections/06-solution}
+\input{sections/07-beyond-proposal}
+\input{sections/08-conclusion}
+
+\clearpage
+\appendix
+\input{sections/appendix-a-endpoints}
+\input{sections/appendix-b-running}
+\input{sections/appendix-c-team}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{plain}
+\bibliography{references}
+
+% Kept as the last page while any \todo is left (task rules).
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Open items}
+\listoftodos[Open items]
+Facts the repository does not give, and checks still to make. Each one is marked where it
+is used, and the page number above links to it.
+
+\end{document}

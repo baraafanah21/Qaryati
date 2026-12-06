@@ -43,7 +43,7 @@ docs: add ADR-003 claims model
 ci: cache npm dependencies
 ```
 
-Scopes: `platform`, `shared`, `village`, `population`, `heritage`, `economy`, `curation`, `audit`, `iam`, `geo`, `profile`, `web`, `deps` (dependency updates). Leave the scope out for repository-wide changes. The list is closed: commitlint (`commitlint.config.mjs`) rejects any other scope, so a typo fails the commit.
+Scopes: `platform`, `shared`, `village`, `population`, `heritage`, `economy`, `curation`, `audit`, `iam`, `geo`, `profile`, `web`, `deps` (dependency updates), `report` (the final and progress reports in `docs/report/`). Leave the scope out for repository-wide changes. The list is closed: commitlint (`commitlint.config.mjs`) rejects any other scope, so a typo fails the commit.
 
 Why: readable history, and the scope shows which module a change touches. commitlint checks the format on every commit (#2).
 

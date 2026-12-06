@@ -1,0 +1,321 @@
+\begin{document}
+
+\newcommand{\reporttitle}{Progress report}
+\input{cover}
+\pagelogotrue
+\pagenumbering{arabic}
+\setcounter{page}{2}
+
+\section*{About this report}
+\pdfbookmark[1]{About this report}{about}
+This report shows how the project went against its plan: the phases and milestones, the
+planned and actual dates, the pull requests merged over time, what changed from the plan
+and why, and where the project stands. It reports by phase and by module, not by person.
+Every number comes from three places: the plan in \code{docs/plan/issues.json}, the history
+of \code{main} (\cmd{git log --first-parent}, at commit \code{a6d1b7b}), and GitHub, read with
+\cmd{gh} on 6 December 2026. The script \code{generated/build-data.py} next to these sources
+builds the tables from them. Dates are the commit dates on \code{main} in local time; a pull
+request is ``merged'' on the day its squash commit reached \code{main}. The final report
+describes the system itself.
+
+\section{The plan}
+\label{sec:plan}
+
+The plan was written at the start, on 11 October 2026, as 64 issues with an owner, a due
+date, dependencies and acceptance criteria, in seven milestones (\cref{tab:plan}).
+\code{scripts/github-bootstrap.sh} created the GitHub issues and milestones from it, and the
+issues are the source of truth for scope (\code{CONTEXT.md}). G0 to G5 are the phases of
+the project, P0 to P5; UI is the web client, which the course made optional.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Phases and milestones as planned (\texttt{docs/plan/issues.json}). The planned
+    window runs from the earliest to the latest due date of the milestone's issues.}
+  \label{tab:plan}
+  \small
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X l r l@{}}
+    \toprule
+    Milestone & Goal & Issues & Count & Planned window \\
+    \midrule
+    G0 & P0 Setup: everyone runs the stack                                  & \#1 to \#8   & 8  & 11 to 14 Oct \\
+    G1 & P1 Foundations: auth, sources, audit and schemas merged            & \#9 to \#21  & 13 & 17 to 24 Oct \\
+    G2 & P2 Core features: core endpoints merged                            & \#22 to \#38 & 17 & 28 Oct to 7 Nov \\
+    G3 & P3 Integration and freeze: feature freeze                          & \#39 to \#46 & 8  & 11 to 14 Nov \\
+    G4 & P4 Performance and security: perf report and security review       & \#47 to \#53 & 7  & 17 to 24 Nov \\
+    G5 & P5 Docs and submission: submission                                 & \#54 to \#60 & 7  & 27 Nov to 1 Dec \\
+    UI & Internal web client for the team and the demo; not graded         & \#61 to \#64 & 4  & 10 to 28 Nov \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The team deadline was 1 December 2026 (\code{CONTEXT.md}). The course accepts code changes
+until the end of 7 December 2026.
+
+\section{Timeline: planned and actual}
+\label{sec:timeline}
+
+\Cref{fig:gantt} sets the planned window of each milestone against what happened. The
+actual bar runs from the first to the last merge of a pull request that closed one of the
+milestone's issues. Three issues closed without a pull request: \#1 by the bootstrap commit,
+\#45 as not planned, and \#60, the v1.0.0 tag, by hand.
+
+\begin{figure}[htbp]
+  \centering
+  \small
+  \begin{ganttchart}[
+      hgrid, vgrid={*6{draw=none},dotted},
+      time slot format=isodate,
+      x unit=0.2cm, y unit chart=0.62cm, y unit title=0.55cm,
+      title height=1, bar height=0.38, group height=0.3,
+      bar label font=\small, bar label node/.append style={align=right},
+      title label font=\scriptsize,
+      bar/.append style={fill=cBlue!25, draw=cBlue},
+      milestone/.append style={fill=cGreen, draw=cGreen!60!black},
+    ]{2026-10-11}{2026-12-07}
+    \gantttitlecalendar{month=name} \\
+    \gantttitle{11 Oct}{7} \gantttitle{18 Oct}{7} \gantttitle{25 Oct}{7} \gantttitle{1 Nov}{7}
+    \gantttitle{8 Nov}{7} \gantttitle{15 Nov}{7} \gantttitle{22 Nov}{7} \gantttitle{29 Nov}{7}
+    \gantttitle{6}{2} \\
+    \ganttbar{G0 planned}{2026-10-11}{2026-10-14} \\
+    \ganttbar[bar/.append style={fill=cOrange!40, draw=cOrange!90!black}]{G0 actual}{2026-10-12}{2026-10-19} \\
+    \ganttbar{G1 planned}{2026-10-17}{2026-10-24} \\
+    \ganttbar[bar/.append style={fill=cOrange!40, draw=cOrange!90!black}]{G1 actual}{2026-10-18}{2026-11-24} \\
+    \ganttbar{G2 planned}{2026-10-28}{2026-11-07} \\
+    \ganttbar[bar/.append style={fill=cOrange!40, draw=cOrange!90!black}]{G2 actual}{2026-10-31}{2026-11-29} \\
+    \ganttbar{G3 planned}{2026-11-11}{2026-11-14} \\
+    \ganttbar[bar/.append style={fill=cOrange!40, draw=cOrange!90!black}]{G3 actual}{2026-11-24}{2026-11-29} \\
+    \ganttbar{G4 planned}{2026-11-17}{2026-11-24} \\
+    \ganttbar[bar/.append style={fill=cOrange!40, draw=cOrange!90!black}]{G4 actual}{2026-11-25}{2026-11-29} \\
+    \ganttbar{G5 planned}{2026-11-27}{2026-12-01} \\
+    \ganttbar[bar/.append style={fill=cOrange!40, draw=cOrange!90!black}]{G5 actual}{2026-11-29}{2026-11-30} \\
+    \ganttbar{UI planned}{2026-11-10}{2026-11-28} \\
+    \ganttbar[bar/.append style={fill=cOrange!40, draw=cOrange!90!black}]{UI actual}{2026-12-01}{2026-12-01} \\
+    \ganttmilestone{v1.0.0 tag}{2026-11-30} \\
+    \ganttmilestone{Regional dataset (\#119)}{2026-12-01} \\
+    \ganttmilestone{Code deadline}{2026-12-07}
+  \end{ganttchart}
+  \caption[Planned and actual milestone dates]{Planned (blue) and actual (orange) dates of
+    each milestone. Planned: earliest to latest issue due date in \texttt{issues.json}.
+    Actual: first to last merge on \texttt{main} of a pull request that closed one of the
+    milestone's issues. Green diamonds are events.}
+  \label{fig:gantt}
+\end{figure}
+
+\Cref{tab:actual} gives the end dates and the pull request that ended each milestone.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Planned due date and actual end of each milestone.}
+  \label{tab:actual}
+  \small
+  \begin{tabularx}{\textwidth}{@{}l l l r >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Milestone & Due & Actual end & Days & Last pull request \\
+    \midrule
+    G0 & 14 Oct & 19 Oct & $+5$  & \#79, the last team entry in the README (closing \#6) \\
+    G1 & 24 Oct & 24 Nov & $+31$ & \#104, heritage, which also closed the heritage schema \#17; the geocoding port \#98 merged the same day \\
+    G2 & 7 Nov  & 29 Nov & $+22$ & \#115, which closed ADR-004 (\#29); the last G2 code, the development seed, merged on 25 Nov in \#111 \\
+    G3 & 14 Nov & 29 Nov & $+15$ & \#115, which closed ADR-005 (\#46) \\
+    G4 & 24 Nov & 29 Nov & $+5$  & \#115, the security review (\#52); the performance work ended on 25 Nov (\#112) \\
+    G5 & 1 Dec  & 30 Nov & $-1$  & \#117, the Apidog workspace (\#58); v1.0.0 tagged the same day \\
+    UI & 28 Nov & 1 Dec  & $+3$  & \#118, the whole web client (\#61 to \#64) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The pattern is clear in the chart. Setup (G0) took five days longer than planned: the team entries in
+the README, which closed the last setup issues, merged on 17 and 19 October (\#71, \#72,
+\#78, \#79). The foundations (G1) were the large slip:
+the platform pieces were on time (kernel 16 to 18 October, authentication 24 and
+25 October), but the claims foundation (\#92) merged on 3 November, and the audit table (\#95), the
+refresh tokens (\#96) and the village publication workflow (\#97) only on 18 November. Everything that depended on them
+(G2 and G3) moved with them, and most of it merged in one week. The last phase (G5) still
+finished a day early, because the documentation was written while the features merged.
+
+\section{Progress over time}
+\label{sec:progress}
+
+\Cref{fig:weekly} counts the pull requests merged into \code{main} each week: 43 in all.
+Two weeks carry more than half of them. The week of 12 October holds the setup and the
+first dependency updates. The week of 23 November holds 14: the review workflow, every fact
+module, search, the profile, the geocoding resilience, security and operations, the load
+tests and the optimisation. The weeks of 2 and 9 November show how little merged while the
+claims model and the audit design were being settled.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        ybar, bar width=16pt, width=0.92\textwidth, height=5.6cm,
+        symbolic x coords={12 Oct,19 Oct,26 Oct,2 Nov,9 Nov,16 Nov,23 Nov,30 Nov},
+        xtick=data, ymin=0, ymax=16, ytick={0,4,8,12,16},
+        ylabel={Merged pull requests}, xlabel={Week starting (Monday)},
+        nodes near coords, nodes near coords style={font=\small},
+        tick label style={font=\small}, label style={font=\small},
+        axis lines*=left, ymajorgrids, grid style={draw=black!12},
+        every axis plot/.append style={fill=cBlue!35, draw=cBlue},
+      ]
+      \addplot coordinates {(12 Oct,11) (19 Oct,5) (26 Oct,6) (2 Nov,1) (9 Nov,0)
+                            (16 Nov,3) (23 Nov,14) (30 Nov,3)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption[Merged pull requests per week]{Pull requests merged into \texttt{main} per
+    week (\texttt{git log --first-parent}; 43 in all).}
+  \label{fig:weekly}
+\end{figure}
+
+\paragraph{By module.}
+The scope of each squash commit names the module it touched (\cref{tab:modules-progress}).
+Each business module arrived in one to three pull requests, because the team kept one
+pull request per feature with its tests and documentation.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Merged pull requests by commit scope (the module touched).}
+  \label{tab:modules-progress}
+  \small
+  \begin{tabularx}{\textwidth}{@{}l r >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Scope & PRs & Pull requests \\
+    \midrule
+    \code{platform}       & 10 & \#65, \#66, \#70, \#77, \#89, \#108, \#111, \#115, \#116, \#119 \\
+    \code{village}        & 6  & \#86, \#87, \#97, \#101, \#102, \#112 \\
+    \code{iam}            & 3  & \#81, \#82, \#96 \\
+    \code{curation}       & 3  & \#88, \#92, \#100 \\
+    \code{geo}            & 2  & \#98, \#109 \\
+    \code{audit}, \code{population}, \code{heritage}, \code{economy}, \code{profile} & 1 each & \#95, \#103, \#104, \#105, \#106 \\
+    \code{web}            & 1  & \#118 \\
+    \code{api}            & 1  & \#117 \\
+    \code{deps}           & 5  & \#73, \#74, \#75, \#90, \#91 \\
+    no scope (repository-wide) & 7 & \#67, \#71, \#72, \#76, \#78, \#79, \#80 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Every merged pull request.}
+\Cref{tab:prs} lists them in order. The last column gives the issues each one closed, as
+GitHub records them; numbers in brackets were closed by hand within minutes of the merge,
+without a closing keyword.
+
+{\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}l l >{\raggedright\arraybackslash}p{10.4cm} >{\raggedright\arraybackslash}p{2.6cm}@{}}
+  \caption{Every pull request merged into \texttt{main}, in order.}
+  \label{tab:prs}\\
+  \toprule
+  PR & Merged & Title (squash commit) & Issues closed \\
+  \midrule
+  \endfirsthead
+  \toprule
+  PR & Merged & Title (squash commit) & Issues closed \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \input{generated/pr-table}
+\end{longtable}
+}
+
+Three first-parent commits on \code{main} are not in the table because they are not pull
+requests: the initial commit, the bootstrap commit for issue \#1 (11 October) and
+\code{e16b538}, a commit pushed directly on 26 October.
+
+\section{What changed from the plan, and why}
+\label{sec:changes}
+
+\begin{itemize}
+  \item \textbf{The kernel lost soft delete and the value checks} (\#89, 31 October,
+        closing ADR-003, \#26). The kernel had been built with a \code{deleted_at} habit and
+        value \code{CHECK}s. Before the fact tables existed, the team removed both and moved
+        allowed values into domain code, so a rule change never needs a migration. Doing it
+        early cost one pull request; no fact table ever carried the column.
+  \item \textbf{The claims model and the audit design took longer than planned.} The claims
+        foundation (\#92) merged on 3 November and the audit table (\#95) on 18 November,
+        against a plan of late October. This is the G1 slip of \cref{fig:gantt}, and it
+        pushed the fact modules into the week of 23 November (\#100 to \#106).
+  \item \textbf{The profile cache was not built} (\#45, closed as not planned on
+        30 November). The load tests of \#111 and \#112 showed that the profile's 17
+        statements take about 0.5~ms of database time together, so a Redis cache would add
+        invalidation for nothing measurable. ADR-006 was not written, because no decision
+        was left to record.
+  \item \textbf{The geocoding queue was not built} (\#41, closed by \#109). ADR-005 chose a
+        synchronous call behind a rate limiter, a circuit breaker and a cache, because the
+        call is rare and made by an editor.
+  \item \textbf{The Grafana dashboard was cut} from \#49 (closed by \#111); the k6 summaries
+        and the database samples are the record.
+  \item \textbf{A dependency update was reverted} (\#74, then \#75 the same day):
+        \code{@types/node} 25 let code compile against APIs that Node 24 does not have. The
+        team then held back majors of core packages (\#76).
+  \item \textbf{The Postman collection was added} with the Apidog workspace (\#117,
+        closing \#58); the plan named only Apidog.
+  \item \textbf{The web client came after the API release.} The UI milestone was planned for
+        10 to 28 November. The team released the API first (v1.0.0, 30 November) and merged
+        the web client on 1 December (\#118, closing \#61 to \#64).
+  \item \textbf{A real regional dataset was added} (\#119, 1 December, no issue): 94 villages
+        of the Qalqilya and Nablus governorates plus Tammun and Jaba', from PCBS census files
+        and OpenStreetMap boundaries kept in the repository, written through the API. The
+        plan had only the illustrative development seed (\#38).
+\end{itemize}
+
+\section{Current status}
+\label{sec:status}
+
+\paragraph{Issues.} All 64 planned issues are closed: 63 as completed and \#45 as not
+planned (\cref{tab:issues}). No issue outside the plan was opened.
+
+\paragraph{Pull requests.} GitHub numbers \#65 to \#121 are pull requests: 57 in all, 43
+merged, 12 closed without merging (11 Dependabot updates, and \#110, replaced by \#111), and
+two Dependabot updates open (\#120, \#121).
+
+\paragraph{Releases.} v1.0.0, the API, is tagged on \code{e720813} and was published on
+30 November 2026. v1.1.0 adds the web client, the regional dataset and the two reports; it is
+tagged on the merge commit of the pull request that adds these reports.
+
+\paragraph{What is left.} The final report's future work: a clean-up job for expired refresh
+tokens; email verification, password reset and multi-factor authentication; more than one
+API process with a shared geocoding limiter; a partial index for preferred name claims; the
+Grafana dashboard; an endpoint to delete a single claim; administrator screens and an
+\code{httpOnly} refresh cookie in the web client, and the \code{web} CI job as a required
+check.
+
+{\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}l l >{\raggedright\arraybackslash}p{8.8cm} l >{\raggedright\arraybackslash}p{2.2cm}@{}}
+  \caption{Every planned issue, its milestone, its state on GitHub and the pull request that
+    closed it.}
+  \label{tab:issues}\\
+  \toprule
+  Issue & Ms. & Title & State & Closed by \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Issue & Ms. & Title & State & Closed by \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \input{generated/issue-table}
+\end{longtable}
+}
+
+\section*{Team and module ownership}
+\addcontentsline{toc}{section}{Team and module ownership}
+The team table of the README. Progress in this report is given by phase and module only.
+
+\begin{table}[h]
+  \centering
+  \caption{Team, roles and module ownership (README, ``Team'').}
+  \label{tab:team}
+  \small
+  \begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X l@{}}
+    \toprule
+    Name & GitHub & Role & Modules \\
+    \midrule
+    Baraa & \code{@baraafanah21} & repository owner, reviewer, platform lead & platform, shared \\
+    Yahya & \code{@yahya-ka}     & sources and verification, audit, population & curation, audit, population \\
+    Hamam & \code{@hamam-kha25}  & IAM, security, economy & iam, economy \\
+    Ali   & \code{@AliKhalilDev} & heritage, geocoding, performance report & heritage, geo \\
+    Momen & \code{@momenaydi}    & villages, search, geography, village profile & village, profile \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\end{document}

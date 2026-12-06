@@ -1,0 +1,47 @@
+% Claim lifecycle (curation/domain/claim-transitions.ts, claim-preference.ts,
+% docs/data-quality.md). The dagger marks the four-eyes rule.
+\begin{tikzpicture}[
+    st/.style={rounded corners=3pt, thick, align=center, minimum height=9mm,
+               minimum width=2.7cm, font=\small\bfseries},
+    unv/.style={st, draw=cGrey, fill=cGrey!12},
+    dis/.style={st, draw=cOrange!90!black, fill=cOrange!18},
+    rej/.style={st, draw=cRed, fill=cRed!12},
+    wdr/.style={st, draw=cGrey, fill=white, dashed},
+    tr/.style={->, thick, draw=black!80},
+    t/.style={font=\small, fill=white, inner sep=1.5pt, align=center},
+  ]
+  \node[circle, fill=black, inner sep=2.5pt] (start) at (-2.9,0) {};
+  \node[unv] (U) at (1.0,0) {UNVERIFIED};
+  \node[dis] (D) at (5.0,3.3) {DISPUTED};
+  \node[rej] (R) at (5.0,-3.3) {REJECTED};
+  \node[wdr] (W) at (1.0,-3.3) {WITHDRAWN};
+
+  % VERIFIED with the preferred flag inside
+  \node[st, draw=cGreen!90!black, fill=cGreen!5, minimum width=3.4cm, font=\small]
+    (vnp) at (9.9,1.0) {verified,\\not preferred};
+  \node[st, draw=cGreen!90!black, fill=cGreen!35, minimum width=3.4cm, font=\small]
+    (vp) at (9.9,-1.4) {verified and\\\textbf{preferred} (public)};
+  \begin{scope}[on background layer]
+    \node[draw=cGreen!90!black, fill=cGreen!15, thick, rounded corners=4pt, inner sep=5pt,
+          fit=(vnp)(vp), label={[font=\small\bfseries, anchor=south]north:VERIFIED}] (V) {};
+  \end{scope}
+
+  \draw[tr] (start) -- node[t, above=2pt] {submit\\(signed-in user)} (U);
+  \draw[tr] (U) -- node[t, above, pos=0.45] {verify\textsuperscript{\dag}\\(editor; source required)} (V.west |- U);
+  \draw[tr] (U) -- node[t, sloped, above] {dispute\textsuperscript{\dag} (note)} (D);
+  \draw[tr] (U) -- node[t, sloped, below] {reject\textsuperscript{\dag} (note)} (R);
+  \draw[tr] (U) -- node[t, left] {withdraw\\(author only)} (W);
+
+  \draw[tr] ($(D.south east)+(-0.4,0)$) -- node[t, sloped, below] {verify\textsuperscript{\dag}} ($(V.north west)+(0.25,0)$);
+  \draw[tr] ($(V.north west)+(0.95,0)$) -- node[t, sloped, above] {dispute\textsuperscript{\dag} (note)} (D.east);
+  \draw[tr] (D.north) -- ++(0,0.6) -| ($(V.east)+(0.55,0)$) |- node[t, pos=0.75, above] {reject\textsuperscript{\dag} (note)} (R.east);
+
+  \draw[tr] ($(vnp.south)+(-0.9,0)$) -- node[t, right, fill=cGreen!15] {prefer (editor)} ($(vp.north)+(-0.9,0)$);
+
+  \node[note, anchor=north west, text width=15.2cm] at (-3.1,-4.3)
+    {\textsuperscript{\dag}\,Four eyes: the editor may not be the claim's author (403
+     \texttt{SELF\_VERIFICATION\_FORBIDDEN}). The first verified claim of a question becomes
+     preferred. \texttt{prefer} moves the flag to another verified claim, and the old
+     preferred claim returns to ``not preferred''; disputing a preferred claim removes its
+     flag. Every action needs \texttt{If-Match} and writes an audit entry.};
+\end{tikzpicture}

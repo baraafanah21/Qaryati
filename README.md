@@ -99,12 +99,16 @@ cd web && npm ci && npm run dev   # http://localhost:5173
 
 How to run, configure and test it, the auth trade-off and screenshots: [web/README.md](web/README.md).
 
+## Reports
+
+**Reports:** [final report (PDF)](https://github.com/baraafanah21/Qaryati/blob/main/docs/report/qaryati-final-report.pdf) and [progress report (PDF)](https://github.com/baraafanah21/Qaryati/blob/main/docs/report/qaryati-progress-report.pdf), with their LaTeX sources in [docs/report/](https://github.com/baraafanah21/Qaryati/blob/main/docs/report).
+
 ## API documentation
 
-- **OpenAPI contract:** [docs/api/openapi.json](docs/api/openapi.json), generated from the code; CI fails if it is stale.
-- **Apidog workspace:** https://rjvxq23s60.apidog.io (public, read-only; [how it is built](docs/api/apidog.md)).
-- **Postman collection:** [docs/api/qaryati.postman_collection.json](docs/api/qaryati.postman_collection.json), the sign-in flow and one request per error code, with tests. Run it once against the seeded stack: `npx --yes newman@6 run docs/api/qaryati.postman_collection.json`.
-- **Swagger UI:** `http://localhost:3000/api/docs` when the API runs on the host (`npm run start:dev`); off in the Compose stack, which runs as production.
+- **OpenAPI contract:** [docs/api/openapi.json](https://github.com/baraafanah21/Qaryati/blob/main/docs/api/openapi.json), generated from the code; CI fails if it is stale.
+- **Apidog workspace:** [rjvxq23s60.apidog.io](https://rjvxq23s60.apidog.io) (public, read-only; [how it is built](https://github.com/baraafanah21/Qaryati/blob/main/docs/api/apidog.md)).
+- **Postman collection:** [docs/api/qaryati.postman_collection.json](https://github.com/baraafanah21/Qaryati/blob/main/docs/api/qaryati.postman_collection.json), the sign-in flow and one request per error code, with tests. Run it once against the seeded stack: `npx --yes newman@6 run docs/api/qaryati.postman_collection.json`.
+- **Swagger UI (local only):** served by the API itself at the path `/api/docs` when it runs on your machine with `npm run start:dev`; off in the Compose stack, which runs as production. It is not published anywhere.
 
 ## Documentation
 

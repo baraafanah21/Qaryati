@@ -1,0 +1,40 @@
+% Top two levels of the repository on main (git ls-tree), one line each.
+% Dot files other than .github and .husky are left out (configuration of single tools).
+{\small
+\renewcommand*\DTstyle{\ttfamily}
+\renewcommand*\DTstylecomment{\rmfamily\color{cGrey}}
+\setlength{\DTbaselineskip}{12.2pt}
+\dirtree{%
+.1 Qaryati/.
+.2 .github/\DTcomment{CODEOWNERS, issue and PR templates, Dependabot, \texttt{workflows/ci.yml}}.
+.2 .husky/\DTcomment{Git hooks: commitlint on \texttt{commit-msg}, lint-staged on \texttt{pre-commit}}.
+.2 src/\DTcomment{the API}.
+.3 modules/\DTcomment{nine business modules, each \texttt{web}, \texttt{application}, \texttt{domain}, \texttt{infrastructure}}.
+.3 shared/\DTcomment{the kernel: plain TypeScript, no npm import}.
+.3 platform/\DTcomment{HTTP, database, Redis, logging, rate limits, metrics, health}.
+.3 config/\DTcomment{the only code that reads the environment (zod)}.
+.3 seed/\DTcomment{dev, regional and perf seeds (development only)}.
+.3 main.ts, app.module.ts\DTcomment{entry point and composition root}.
+.2 test/\DTcomment{integration and end-to-end suites by module, \texttt{support/}, \texttt{reference-module/}}.
+.2 migrations/\DTcomment{26 SQL files \texttt{0000} to \texttt{0025} and drizzle-kit's \texttt{meta/}}.
+.2 docs/\DTcomment{the project's documentation}.
+.3 adr/\DTcomment{five decision records and the index}.
+.3 api/\DTcomment{\texttt{openapi.json}, Postman collection, Apidog export and notes}.
+.3 performance/\DTcomment{baseline report and raw k6 and database outputs}.
+.3 plan/\DTcomment{\texttt{issues.json}: the 64 planned issues and seven milestones}.
+.3 report/\DTcomment{the final report and the progress report, PDFs and sources}.
+.3 *.md\DTcomment{architecture, database, security, CI, workflow, tech stack, \ldots}.
+.2 web/\DTcomment{the web client (own npm project, v1.1.0)}.
+.3 src/, e2e/\DTcomment{React app; Playwright tests}.
+.3 docs/\DTcomment{screenshots}.
+.2 data/\DTcomment{source files of the regional seed}.
+.3 pcbs/\DTcomment{PCBS guide and census tables, with text extractions}.
+.3 osm/\DTcomment{OpenStreetMap governorate boundaries}.
+.2 perf/\DTcomment{k6 scenarios and the search \texttt{EXPLAIN} script}.
+.2 scripts/\DTcomment{drift checks, key generation, GitHub bootstrap, PCBS extraction, perf}.
+.2 docker/\DTcomment{PostgreSQL init script that creates \texttt{qaryati\_app}}.
+.2 Dockerfile, docker-compose*.yml\DTcomment{API image; the stack and its perf profile}.
+.2 package.json, *.config.*\DTcomment{dependencies, scripts, tool configuration}.
+.2 README.md, CONTEXT.md\DTcomment{overview and the project rules}.
+}
+}

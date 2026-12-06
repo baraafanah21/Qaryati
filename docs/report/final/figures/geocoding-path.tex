@@ -1,0 +1,33 @@
+% Geocoding request path with its resilience layers (ADR-005, docs/external-api.md,
+% src/modules/geo/README.md).
+\begin{tikzpicture}[
+    lay/.style={box, minimum width=6.2cm, text width=5.9cm, minimum height=9mm},
+    ann/.style={font=\small, align=left, text width=5.3cm, anchor=west},
+    node distance=6mm,
+  ]
+  \node[ctx, lay] (ed) {Editor (\texttt{EDITOR} or \texttt{ADMIN})};
+  \node[lay, below=of ed] (ctl)
+    {\texttt{POST /villages/\{id\}/}\\\texttt{geocode-suggestions} (controller)};
+  \node[lay, below=of ctl] (uc) {\texttt{SuggestVillageLocations} (use case)};
+  \node[lay, fill=cBlue!25, below=of uc] (port) {\texttt{GeocodingPort}};
+  \node[lay, below=of port] (cache) {\texttt{CachedGeocoder}};
+  \node[lay, below=9mm of cache] (res) {\texttt{ResilientGeocoder}\\breaker, then retry, then timeout};
+  \node[lay, below=of res] (rl) {\texttt{RateLimitedGeocoder}};
+  \node[lay, below=of rl] (ad) {\texttt{NominatimGeocodingAdapter}\\or \texttt{StubGeocodingAdapter} (no network)};
+  \node[ext, minimum width=6.2cm, text width=5.9cm, below=12mm of ad] (osm)
+    {\textbf{Nominatim} (OpenStreetMap)\\external, HTTPS};
+  \node[store, left=12mm of cache, minimum width=2.4cm] (redis) {Redis};
+
+  \foreach \a/\b in {ed/ctl, ctl/uc, uc/port, port/cache, res/rl, rl/ad}
+    \draw[dep] (\a) -- (\b);
+  \draw[dep] (cache) -- node[lbl, right] {on a miss} (res);
+  \draw[->, thick, draw=cOrange!90!black] (ad) -- node[lbl, right, align=left]
+    {\texttt{countrycodes=ps,il}\\\texttt{accept-language=ar,en}} (osm);
+  \draw[<->, thick, draw=cSky!70!black] (redis) -- (cache);
+
+  \node[ann, right=4mm of port]  {two errors, both answered as 502};
+  \node[ann, right=4mm of cache] {results kept 30 days, empty results 24 h; errors never cached};
+  \node[ann, right=4mm of res]   {opens after 5 failed calls, one trial after 30 s; at most 2 retries, transient errors only; 5 s per attempt};
+  \node[ann, right=4mm of rl]    {one call at a time, at least 1 s apart; a caller waits at most 5 s};
+  \node[ann, right=4mm of ad]    {answer validated with zod; identifying \texttt{User-Agent} required};
+\end{tikzpicture}

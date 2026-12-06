@@ -1,0 +1,39 @@
+% Lifecycle of a write request (docs/architecture.md, "A write request, end to end").
+% Main path top to bottom; the exits on the right are the problem responses.
+\begin{tikzpicture}[
+    flow/.style={box, minimum width=6.4cm, text width=6.1cm, minimum height=7mm, inner sep=3pt},
+    exit/.style={bad, minimum height=7mm, text width=3.9cm, inner sep=3pt},
+    node distance=4.5mm,
+  ]
+  \node[ctx, flow] (req) {Client: \texttt{PATCH /widgets/\{id\}}, \texttt{If-Match: "3"}};
+  \node[sec, flow, below=of req] (guard)
+    {Global guards: JWT (RS256) and roles (iam), rate limit (platform); actor set in the request context};
+  \node[flow, below=of guard] (pipe) {Validation pipe: zod strict schema, id, \texttt{If-Match}};
+  \node[flow, below=of pipe] (ctl) {Controller (web): \texttt{execute(\{id, expectedVersion: 3, name\})}};
+  \node[flow, below=11mm of ctl] (uc) {Use case (application): \texttt{@Transactional()}, \texttt{BEGIN}};
+  \node[flow, fill=cSky!15, draw=cSky!80!black, below=of uc] (upd)
+    {Repository: \texttt{UPDATE \ldots{} WHERE id = \$1 AND version = 3 RETURNING *}};
+  \node[flow, fill=cSky!15, draw=cSky!80!black, below=of upd] (aud)
+    {AuditRecorder: \texttt{INSERT audit\_entry} (before, after)};
+  \node[flow, below=of aud] (commit) {\texttt{COMMIT}; release the pooled client};
+  \node[flow, below=11mm of commit] (events) {Queued domain events delivered after commit};
+  \node[ok, flow, below=of events] (resp) {Response: \texttt{200}, \texttt{ETag: "4"}, body};
+
+  \begin{scope}[on background layer]
+    \node[draw=cBlue, dashed, thick, fill=cBlue!5, rounded corners=3pt, inner sep=6pt,
+          fit=(uc)(upd)(aud)(commit)] (tx) {};
+  \end{scope}
+  \node[note, anchor=north east, align=right] at (tx.north west) {one\\transaction};
+
+  \foreach \a/\b in {req/guard, guard/pipe, pipe/ctl, ctl/uc, uc/upd, upd/aud, aud/commit, commit/events, events/resp}
+    \draw[dep] (\a) -- (\b);
+
+  \node[exit, right=12mm of guard]  (e401) {401, 403 or 429 problem};
+  \node[exit, right=12mm of pipe]   (e400) {400 \texttt{VALIDATION\_FAILED}; 428 without \texttt{If-Match}};
+  \node[exit, right=12mm of upd]    (e412) {0 rows: 404 or 412, \texttt{ROLLBACK}};
+  \node[exit, right=12mm of aud]    (eaud) {insert fails: \texttt{ROLLBACK} of change and entry};
+  \draw[->, thick, draw=cRed, dashed] (guard) -- (e401);
+  \draw[->, thick, draw=cRed, dashed] (pipe) -- (e400);
+  \draw[->, thick, draw=cRed, dashed] (upd) -- (e412);
+  \draw[->, thick, draw=cRed, dashed] (aud) -- (eaud);
+\end{tikzpicture}

@@ -1,0 +1,450 @@
+\section{Architecture: design, details and justification}
+\label{sec:architecture}
+
+\subsection{A modular monolith with hexagonal modules}
+
+Qaryati is one NestJS process split into nine business modules with hard boundaries, and
+each module is a small hexagon of ports and adapters. ADR-001
+(\code{docs/adr/0001-modular-monolith-hexagonal-modules.md}, accepted on 11 October 2026)
+records the decision. Three forces shaped it. Five developers had about seven weeks, each
+owning one or two domains, so the code had to let them work in parallel without stepping on
+each other. One relational database was mandatory. And every write had to be audited in the
+same transaction as the change, which is easy inside one process and hard across several.
+The web client is not part of the monolith: it is a separate program that talks to the API
+over HTTP (\cref{sec:web-architecture}). \Cref{sec:arch-justification} gives the
+alternatives and why they lost.
+
+\subsection{Modules and dependency directions}
+
+\Cref{tab:modules} lists the modules, their owners and the tables each one owns
+(\code{docs/architecture.md}). \Cref{fig:module-graph} shows which module may import which.
+
+\begin{table}[htbp]
+  \centering
+  \caption{The nine modules, their owners and their tables.}
+  \label{tab:modules}
+  \small
+  \begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.6cm}@{}}
+    \toprule
+    Module & Owner & Responsibility & Tables \\
+    \midrule
+    \code{iam}        & Hamam & users, login, tokens, roles & \code{user_account}, \code{refresh_token} \\
+    \code{curation}   & Yahya & sources, claims, review workflow, queue, conflicts & \code{source}, \code{claim} \\
+    \code{audit}      & Yahya & append-only trail of every write; read APIs & \code{audit_entry} \\
+    \code{village}    & Momen & identity, names, location, search, nearby, publication & \code{village}, \code{admin_unit} and six fact tables \\
+    \code{population} & Yahya & population records, rules, statistics & \code{population_record} \\
+    \code{heritage}   & Ali   & history, events, landmarks, cultural items & four fact tables \\
+    \code{economy}    & Hamam & products, village products, facilities & \code{product}, \code{village_product}, \code{facility} \\
+    \code{geo}        & Ali   & geocoding suggestions and accept & none \\
+    \code{profile}    & Momen & read-only village profile and completeness & none \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/module-graph}
+  \caption[Module dependency directions]{Module dependency directions (README and ADR-001).
+    An arrow means ``may import the public \texttt{index.ts} of''. Almost every module
+    imports \texttt{iam} and \texttt{curation}, so they are drawn as side bars; an arrow
+    from the dashed box applies to each module in it. Note what is missing: \texttt{village}
+    never imports a content module, and no module imports \texttt{audit} or
+    \texttt{profile}, so the graph has no cycle. Every module may also import
+    \texttt{src/shared} (not drawn).}
+  \label{fig:module-graph}
+\end{figure}
+
+Three needs look like they require an import in a forbidden direction. Each one is
+inverted instead (\code{docs/architecture.md}, ``How the backward calls are inverted''):
+
+\begin{itemize}
+  \item \emph{Every module writes audit entries.} The kernel declares the
+        \code{AuditRecorder} port, and \code{audit} implements it through dependency
+        injection, so no module imports \code{audit}.
+  \item \emph{Curation changes the preferred claim and the owner must update its
+        projections.} Content modules register a \code{ClaimTypeHandler} with curation's
+        \code{ClaimTypeRegistry} at start-up; curation calls its hook inside the review
+        transaction.
+  \item \emph{Village search filtered by product.} \code{village} search accepts a list of
+        village ids, and \code{economy} calls it with the ids of the villages that produce
+        the product.
+\end{itemize}
+
+The village profile page reads population, heritage and economy. If \code{village} built
+it, the graph would have the cycle \code{village} $\rightarrow$ \code{population}
+$\rightarrow$ \code{village}. The page therefore lives in its own read-only module,
+\code{profile}, which owns no tables and which nothing imports.
+
+\subsection{Inside a module}
+
+Each module has the same four folders and one public file, \code{index.ts}
+(\cref{fig:module-layers}). \code{web} holds controllers and request schemas,
+\code{application} holds the use cases and opens the transaction, \code{domain} holds
+entities, rules and the ports they need, and \code{infrastructure} holds the adapters that
+implement those ports: Drizzle repositories, the Redis client, HTTP clients. Shared code is
+split by one question, ``may domain code use it?''. The kernel (\code{src/shared/kernel}) is
+plain TypeScript and holds errors, ids, the clock, pagination types, domain events and the
+\code{AuditRecorder} port; \code{src/platform} holds technical code such as the database
+pool, the HTTP filter and pipe, logging and rate limiting.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/module-layers}
+  \caption[Layers inside one module]{Layers inside one module (\texttt{docs/architecture.md}).
+    Solid arrows are imports and point inward, toward \texttt{domain}. Infrastructure
+    implements the ports that \texttt{domain} and \texttt{application} declare (dashed),
+    so the domain never imports a framework, a driver or the database.}
+  \label{fig:module-layers}
+\end{figure}
+
+\subsection{The shared kernel and the platform}
+
+Shared code is split by one question: \emph{may domain code use it?}
+(\code{docs/architecture.md}, ``Kernel and platform''; \code{docs/kernel.md}).
+
+\begin{itemize}
+  \item \code{src/shared/kernel} is plain TypeScript with no npm import. It holds
+        \code{DomainError} and its categories, the error code catalogue, the \code{Clock}
+        and \code{IdGenerator} ports, \code{Page<T>} and the pagination types,
+        \code{Versioned}, \code{DomainEvent} with the \code{DomainEventPublisher} port, and
+        the \code{AuditRecorder} port. Every layer of every module may import it,
+        \code{domain} included.
+  \item \code{src/platform} holds the technical code: the HTTP problem filter, validation
+        pipe, query schemas, request id, \code{ETag} and \code{If-Match} decorators and
+        Swagger helpers (\code{http}); the request context; logging; the database pool,
+        module handles, transactions and versioned writes (\code{database}); Redis; rate
+        limiting; metrics; health; domain events; and the implementations of the kernel's
+        ports. Only \code{web}, \code{infrastructure} and the Nest module file may import it.
+\end{itemize}
+
+The kernel declares a port and its injection token; the platform, or for
+\code{AuditRecorder} the audit module, provides the implementation. Domain code therefore
+depends on an interface it can fake in a unit test (\code{FixedClock},
+\code{SequentialIdGenerator}), never on Nest or a library.
+
+\subsection{The life of a request}
+
+\Cref{fig:request-lifecycle} follows one write request through these layers. It is the
+sequence in \code{docs/architecture.md} for \cmd{PATCH /widgets/\{id\}} in the reference
+module that every team member copied (\code{test/reference-module}).
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/request-lifecycle}
+  \caption[Lifecycle of a write request]{Lifecycle of a write request. The guard,
+    the validation pipe and the controller run before any database work. Everything inside
+    the shaded box is one PostgreSQL transaction: if the versioned update finds no row or
+    the audit insert fails, the change and its audit entry roll back together, and queued
+    domain events are dropped.}
+  \label{fig:request-lifecycle}
+\end{figure}
+
+\paragraph{One transaction across modules.}
+
+Each module receives its own Drizzle handle that knows only its own schema
+(\code{DatabaseModule.forFeature(schema)}), so another module's tables do not exist for
+it, neither at compile time nor at run time. Drizzle's own transactions belong to one
+instance, which would give two modules two separate transactions. The team wrote a
+transaction adapter, \code{PgTransactionalAdapter}, that opens the transaction on the
+\code{pg} connection and builds each module's schema-limited instance on that connection
+(\code{docs/database.md}, ``Transactions''). ADR-002 records the measured cost: 0 to 25 ns
+per query-builder access, and about 2.2~\textmu s to build an instance, which is cached per
+connection. \code{test/transactions.int-spec.ts} proves against a real PostGIS that writes of
+two modules roll back together and that a module still cannot see another module's tables
+inside the shared transaction.
+
+\subsection{How the boundaries are enforced}
+\label{sec:boundaries}
+
+dependency-cruiser checks ten rules on every pull request in the CI \code{quality} job, and
+every rule is an error (\code{docs/architecture.md}, ``Enforcement''):
+
+\begin{itemize}
+  \item \code{no-circular} forbids import cycles.
+  \item \code{domain-is-framework-free} and \code{domain-imports-only-kernel} keep
+        \code{domain} free of NestJS, Drizzle, \code{pg}, \code{ioredis}, Express and of
+        everything in \code{src/shared} and \code{src/platform} except the kernel.
+  \item An \code{application} file may not import \code{web} or \code{infrastructure}
+        (rule \code{application-not-to-outer-layers}).
+  \item \code{no-cross-module-internals} allows another module only through its
+        \code{index.ts}, and \code{module-dependency-direction} allows only the directions
+        of \cref{fig:module-graph}. The rule is generated from one table, \code{ALLOWED},
+        in \code{.dependency-cruiser.cjs}.
+  \item \code{kernel-is-framework-free}, \code{shared-is-independent},
+        \code{reference-module-imports-no-module} and \code{src-not-to-tests} protect the
+        shared code, the reference module and the tests.
+\end{itemize}
+
+Type-only imports count too, so \cmd{import type} from \code{drizzle-orm} in a domain file
+fails the build. The team proved each rule by adding a deliberate violation, checking that
+\cmd{npm run depcruise} failed with that rule's name, and removing it. ESLint adds one rule
+that dependency-cruiser cannot express: in \code{domain} and \code{application},
+\cmd{new Date()}, \code{Date.now()}, \code{randomUUID()} and imports of \code{uuid} are
+errors. Business code gets time and ids from the injected \code{Clock} and
+\code{IdGenerator}, which is what lets the tests move time forward without waiting.
+
+\subsection{The API contract}
+\label{sec:api}
+
+The API is the only way into the system, for the web client as for any other client. The
+rules every endpoint follows are in \code{docs/api-conventions.md}; the contract itself is
+\code{docs/api/openapi.json}, generated from the code. It describes 82 operations: 9 public,
+19 public that also accept a token and then show more, and 54 that need a token
+(\cref{app:endpoints} lists them all).
+
+
+\subsubsection{REST conventions}
+
+\begin{itemize}
+  \item \emph{One prefix, one version.} Every route starts with \code{/api/v1}. A breaking
+        change would get \code{/api/v2} next to it; additive changes stay in v1.
+  \item \emph{Plural nouns in kebab-case}, and facts as sub-resources of their village:
+        \code{/villages/{id}/population}, \code{/villages/{id}/landmarks/{claimId}}.
+  \item \emph{Two kinds of identifier.} Ids are UUIDv7~\cite{rfc9562}, generated in code by
+        the injected \code{IdGenerator}. Where a natural key exists the same path accepts
+        either, as in \code{/villages/{idOrSlug}}; the slug rules forbid a UUID-shaped slug,
+        so the two cannot be confused.
+  \item \emph{Actions that are not CRUD are verbs under the resource,} always \code{POST}:
+        \code{/claims/{id}/verify}, \code{/villages/{id}/publish}.
+  \item \emph{A reviewed fact is never changed in place.} \cmd{PUT /villages/\{id\}/location}
+        submits a new claim; it does not replace the old one.
+\end{itemize}
+
+Status codes follow their HTTP meaning: 201 with \code{Location} and \code{ETag} for a
+creation, 204 for withdraw, logout and delete, 400 when a request does not match its schema,
+401 without a valid token, 403 when a role or ownership rule forbids the action, 404 for an
+unknown resource or one the caller may not see, 409 for a duplicate, 412 and 428 for
+conditional requests, 422 when a business rule says no, 429 over a rate limit, 502 when the
+geocoder fails and 503 when a dependency is down.
+
+\subsubsection{Pagination, sorting and filters}
+
+Every list takes \code{page} (zero-based, default 0) and \code{size} (1 to 100, default 20).
+A size of 500 is a 400, not a silent 100. The answer is
+\cmd{\{ content, page: \{ number, size, totalElements, totalPages \} \}}. Sorting is
+\cmd{?sort=name,desc\&sort=createdAt}; each endpoint has an allow-list of sort fields backed by
+an index, any other field is a 400, and the id is always the last sort key so pages are
+stable. Filters are plain query parameters named after the field, and an unknown parameter
+is a 400. The audit trail is the one exception: \cmd{GET /audit} and the village change log
+use a keyset cursor on \cmd{(occurred\_at, id)}, because the table is append-only and grows
+fast, and a keyset page costs the same at any depth (\code{src/modules/audit/README.md}).
+
+\subsubsection{Errors: problem details with stable codes}
+
+Every error is an RFC~9457 problem document~\cite{rfc9457} with media type
+\code{application/problem+json} (\cref{lst:problem}). Clients branch on \code{code} only.
+\code{traceId} equals the \code{X-Request-Id} response header and appears in every log line
+of the request and in the audit entry, so one id links the client's error, the logs and the
+trail. Validation failures add \code{errors}, one item per field. No stack trace, SQL or
+constraint name ever reaches the client. The kernel defines 17 codes
+(\code{src/shared/kernel/errors/error-codes.ts}); \cref{tab:error-codes} lists them, and
+\code{docs/errors.md} describes each one. A unit test fails when a code has no section there.
+
+\begin{lstlisting}[language=JSON, caption={A problem response for a stale \texttt{If-Match} (\texttt{docs/api-conventions.md}).}, label={lst:problem}]
+{
+  "type": "https://github.com/baraafanah21/Qaryati/blob/main/docs/errors.md#version-conflict",
+  "title": "Version conflict",
+  "status": 412,
+  "code": "VERSION_CONFLICT",
+  "detail": "The resource was changed by someone else. Reload it and try again.",
+  "instance": "/api/v1/villages/0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d0e",
+  "traceId": "0192f0c4-8e1a-7c3b-9d2e-5f6a7b8c9d0f",
+  "timestamp": "2026-11-29T10:00:00.000Z"
+}
+\end{lstlisting}
+
+\begin{table}[htbp]
+  \centering
+  \caption{The error codes and their HTTP status (\texttt{docs/api-conventions.md}).}
+  \label{tab:error-codes}
+  \small
+  \begin{tabularx}{\textwidth}{@{}l l X@{}}
+    \toprule
+    Code & Status & Meaning \\
+    \midrule
+    \code{VALIDATION_FAILED}             & 400, 422 & the request or a value is invalid \\
+    \code{UNAUTHENTICATED}               & 401 & no valid access token \\
+    \code{INVALID_CREDENTIALS}           & 401 & wrong email or password, locked account, or a bad refresh token \\
+    \code{FORBIDDEN}                     & 403 & the role or ownership rule forbids it \\
+    \code{SELF_VERIFICATION_FORBIDDEN}   & 403 & an author tried to review their own claim \\
+    \code{NOT_FOUND}                     & 404 & no such resource, or not visible to this caller \\
+    \code{DUPLICATE}                     & 409 & already exists (slug, email, the same claim from one source) \\
+    \code{REFERENCE_CONFLICT}            & 409 & referenced row missing, or still referenced \\
+    \code{VERSION_CONFLICT}              & 412, 409 & changed since the client read it \\
+    \code{CONSTRAINT_VIOLATION}          & 422 & a business rule forbids it \\
+    \code{SELF_ADMINISTRATION_FORBIDDEN} & 422 & an administrator tried to change their own account \\
+    \code{PRECONDITION_REQUIRED}         & 428 & \code{If-Match} missing \\
+    \code{RATE_LIMITED}                  & 429 & too many requests; see \code{Retry-After} \\
+    \code{INTERNAL_ERROR}                & 500 & unexpected server error \\
+    \code{GEOCODING_UNAVAILABLE}         & 502 & the geocoder failed, timed out or is temporarily disabled \\
+    \code{GEOCODING_BAD_RESPONSE}        & 502 & the geocoder answered something unusable \\
+    \code{SERVICE_UNAVAILABLE}           & 503 & a dependency is down \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Conditional requests}
+
+Every resource a client can change has a \code{version} (\cref{sec:database}). A \code{GET},
+\code{POST} or \code{PATCH} answers with \cmd{ETag: "3"}; the next \code{PATCH},
+\code{DELETE} or review action sends \cmd{If-Match: "3"}. This is the conditional request
+mechanism of RFC~7232~\cite{rfc7232}. If someone changed the resource in between, the answer
+is 412 \code{VERSION_CONFLICT}; without \code{If-Match} it is 428
+\code{PRECONDITION_REQUIRED}. The client reloads and tries again. One case answers 409
+\code{VERSION_CONFLICT} instead: two editors preferring different claims of one question at
+the same moment, where the partial unique index decides the race
+(\code{src/modules/curation/README.md}, ``Concurrency'').
+
+\subsubsection{OpenAPI from the code}
+
+Request and response bodies are zod schemas, passed to the controller decorators; every
+body is a \code{z.strictObject}, so an unknown field is a 400. NestJS Swagger reads the
+same schemas, so validation, types and documentation come from one source. Each controller
+carries \code{@ApiModule('<module>')} (the tag is the module name, the operation id is
+\code{<module>_<method>}) and \code{@ApiProblems(...)} for its error responses
+(\code{CONTEXT.md}). \cmd{npm run openapi:generate} writes \code{docs/api/openapi.json}, and
+the CI check \cmd{npm run openapi:check} regenerates it and fails when the committed file
+differs, so every API change shows up in the pull request diff
+(\code{scripts/check-openapi-drift.sh}). Every request body also carries an example, and
+\code{test/openapi-examples.e2e-spec.ts} fails if a body has none or if an example does not
+parse with its own schema. Swagger UI is served at \code{/api/docs} outside production.
+
+
+\subsection{The web client: a separate client of the API}
+\label{sec:web-architecture}
+
+The brief made the user interface optional. v1.0.0 was API only, and v1.1.0 added the web
+client in \code{web/} (issues \#61 to \#64) without changing the API. It follows the rule
+written in ADR-001: it talks to the API over HTTP only, through types generated from
+\code{openapi.json} (\cmd{npm run api:generate} in \code{web/}, checked in CI by
+\cmd{npm run api:check}), and an ESLint rule forbids any import from \code{src/}. It is a
+separate npm project with its own lockfile, lint, tests and CI job (\code{web}); the
+backend's ESLint, Prettier and dependency-cruiser do not look at it
+(\code{docs/architecture.md}, ``Web client'').
+
+
+The client has no business rules of its own. Review transitions, the four-eyes rule, role
+checks and conflict detection stay in the API; the client shows what the API returns, maps each
+error \code{code} to one Arabic message in \code{web/src/api/errors.ts}, and may hide a button
+the user cannot use. The Playwright smoke test proves the point from the other side: it submits
+a claim as the seed editor and checks that verifying it shows the four-eyes message, which comes
+from the API's \code{SELF_VERIFICATION_FORBIDDEN} (\code{web/e2e/smoke.spec.ts}).
+
+The client keeps the access token in memory only and the refresh token in
+\code{sessionStorage}. The README states the trade-off: any script on the page can read
+\code{sessionStorage}, so an XSS bug could steal the refresh token. An \code{httpOnly} cookie
+would avoid that, but the API would have to set and read the cookie and handle CSRF, a backend
+change that v1.1.0 did not make.
+
+\subsection{Justification}
+\label{sec:arch-justification}
+
+ADR-001 and \code{docs/architecture.md} (``Why a modular monolith'') compare the chosen
+structure with three alternatives:
+
+\begin{itemize}
+  \item \emph{Microservices.} Five students, one deadline and one database. Network calls,
+        distributed transactions and several deployments would cost more time than they
+        give back, and the audit entry could no longer share a transaction with the change
+        it records.
+  \item \emph{A classic layered application} (controllers, services and repositories for the
+        whole app). Boundaries erode: any service ends up reading any table, and nobody owns
+        anything.
+  \item \emph{Clean layers without module boundaries.} The rules are testable, but the domains
+        still couple freely to each other.
+\end{itemize}
+
+The chosen structure costs more files per feature (ports, adapters, mappers) and needs
+discipline at module boundaries, which the CI rules of \cref{sec:boundaries} turn into
+failing checks. In return one transaction covers a change and its audit entry across
+modules, the deployment is one image and one process, each team member changes their module
+without touching another module's internals, and a module could later be extracted without
+rewriting its rules.
+
+\subsection{Decisions recorded across the project}
+
+The five ADRs in \code{docs/adr/} hold the large decisions, \code{docs/engineering-decisions.md}
+holds four internal ones (caching, logging, configuration, testing), and several more are
+recorded in the documents they affect. \Cref{tab:decisions} collects them, each with the
+alternatives the team considered, the reason and the consequence the team accepted.
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.9cm}
+                   >{\raggedright\arraybackslash}p{3.4cm}
+                   >{\raggedright\arraybackslash}p{4.0cm}
+                   >{\raggedright\arraybackslash}p{4.0cm}@{}}
+  \caption{Recorded decisions, with their alternatives, reasons and consequences.}
+  \label{tab:decisions}\\
+  \toprule
+  Decision & Alternatives considered & Reason & Consequence \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Decision & Alternatives considered & Reason & Consequence \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  ADR-001: modular monolith with hexagonal modules
+    & layered app; microservices; clean layers without module boundaries
+    & five people in parallel, testable rules, one transaction for a change and its audit entry, one deployment
+    & more files and interfaces per feature; boundaries need tooling and review \\
+  ADR-002: Node 24, TypeScript 6, NestJS 12, PostgreSQL 16 with PostGIS, pg\_trgm and citext, Drizzle 0.45, zod, Redis 7, Jest with Testcontainers
+    & TypeScript 7; Express alone; ESM with Vitest; MySQL; Prisma; TypeORM; MikroORM; Kysely; class-validator; SQLite or mocks in tests
+    & visible SQL for the performance study; spatial and fuzzy search; one validation library; the same PostGIS in tests and Compose
+    & a learning curve; Docker on every laptop; about 170 lines of own transaction code \\
+  ADR-003: every fact is a claim; shared \code{claim} plus typed fact tables; minimal rules in the database; no soft delete
+    & source columns copied into each fact table; one claim table with a JSON value; edit in place with an audit log
+    & sources disagree and the brief forbids hiding it; rules change without migrations
+    & every fact read joins \code{claim}; raw SQL cross-module keys; corrections are new claims \\
+  ADR-004: RS256 access tokens of 15 minutes; opaque rotating refresh tokens with families and reuse detection
+    & server-side sessions; one long-lived token; HS256; refresh tokens in clear; refresh tokens as JWTs; rotation without families
+    & no I/O in the guard; a stolen refresh token is detected; nothing in the database can be replayed
+    & an access token stays valid up to 15 minutes after logout; reuse detection also signs out the real client \\
+  ADR-005: geocoding through a port, with cache, resilience and rate limit decorators, called synchronously
+    & call Nominatim from the use case; a BullMQ worker; retry every failure; no cache; write coordinates on the village
+    & usage policy respected by construction; CI without network; the rest of the API never depends on the provider
+    & limiter and breaker are per process; an editor waits for the call \\
+  Transactions at the connection level, one Drizzle handle per module (\code{docs/database.md})
+    & the official Drizzle adapter; one shared transaction instance without relational queries
+    & one transaction across modules that still see only their own tables
+    & an adapter and a handle of our own, about 170 lines, tested \\
+  Village search takes a list of ids; economy calls it (\code{docs/architecture.md})
+    & economy exposes a query for village; a product filter in profile
+    & keeps the allowed direction and one search implementation
+    & the id list is passed in memory \\
+  Conflicts are not marked \code{DISPUTED} automatically (curation README)
+    & auto-dispute conflicting population records, as issue \#40 first asked
+    & one wrong entry would unpublish a verified fact; a stored mark goes stale
+    & editors resolve conflicts by hand, with a note \\
+  The audit trail has no foreign keys and uses keyset pages (\code{docs/database.md}, audit README)
+    & foreign keys with \code{RESTRICT} or \code{CASCADE}; offset pages
+    & the trail must outlive the rows it describes; page 1000 costs what page 1 does
+    & the one exception to ``every reference is a foreign key'' \\
+  Caching only where measured or justified (\code{docs/engineering-decisions.md})
+    & cache the village profile (issue \#45)
+    & the profile's 17 statements take about 0.5 ms of database time
+    & reference data cached in process for 1 hour; geocoding results in Redis; facts never cached \\
+  Logging: structured JSON with one request id, nothing sensitive
+    & (not recorded)
+    & one id links the client's error, the logs and the audit entry
+    & redaction at any depth; bodies not logged outside development \\
+  Configuration: environment variables validated by zod at startup, read only in \code{src/config}
+    & (not recorded)
+    & a wrong value stops the process with the variable's name
+    & secrets are files; a few safety values are fixed in code \\
+  Testing: real PostgreSQL and Redis, never mocked
+    & SQLite or mocks in tests (ADR-002)
+    & constraints, partial indexes and \cmd{FOR UPDATE} only mean something on PostgreSQL
+    & Docker needed for tests; slower integration runs \\
+  Strict required checks on \code{main} (\code{docs/workflow.md})
+    & non-strict checks; a merge queue (not available for personal repositories)
+    & CI must run on exactly the code that lands
+    & one extra CI run per pull request when \code{main} has moved \\
+  \code{@types/node} stays on the Node runtime major (\code{docs/ci.md})
+    & take \code{@types/node} 25 from Dependabot
+    & version 25 let code compile against APIs that fail at run time on Node 24
+    & type majors move only with the runtime \\
+\end{longtable}
+}
+

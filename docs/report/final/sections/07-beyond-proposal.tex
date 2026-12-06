@@ -1,0 +1,111 @@
+\section{Features added beyond the proposal}
+\label{sec:beyond}
+
+This section is meant to list what the team built that the project proposal did not
+require. The proposal was not available while this report was written (it is not in the
+repository, and no copy was given with the report task), so the comparison could not be
+made. \Cref{tab:beyond} therefore lists the \emph{candidates}: features the team built that a
+basic village database API would not need, each with what it does, why it was added and
+where it lives. None of them is claimed as new until it is checked against the proposal;
+each row carries an open item for that check.
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}
+                   >{\raggedright\arraybackslash}p{5.9cm}
+                   >{\raggedright\arraybackslash}p{3.4cm}
+                   >{\raggedright\arraybackslash}p{2.3cm}@{}}
+  \caption{Candidate features beyond the proposal: what each does, why it was added, where
+    it lives, and whether the proposal already required it.}
+  \label{tab:beyond}\\
+  \toprule
+  Feature & What it does, and why it was added & Where it lives & In the proposal? \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Feature & What it does, and why it was added & Where it lives & In the proposal? \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  Claims model with computed conflicts
+    & every fact is a sourced, reviewed claim; many claims per question; conflicts are one
+      query, never a stored flag. Sources disagree, and an overwrite would hide it
+      (\cref{sec:claims})
+    & \code{curation}, ADR-003, \code{claim} table, \cmd{GET /curation/conflicts}
+    & \todoprop{Claims model with computed conflicts} \\
+  Four-eyes review with \code{SELF_VERIFICATION_FORBIDDEN}
+    & an author never verifies, disputes or rejects their own claim, with its own error code
+      so clients can explain it. Every public fact is seen by two people
+    & \code{Claim.review} in \code{curation/domain/claim.ts}; \#100
+    & \todoprop{Four-eyes review with SELF\_VERIFICATION\_FORBIDDEN} \\
+  Append-only audit trail with snapshots
+    & every write records who, what, when and allow-listed before and after snapshots in the
+      same transaction; the API role cannot update or delete entries. A trail the API can
+      edit proves nothing
+    & \code{audit} module, \code{snapshot-policy.ts}, migration \code{0011}
+    & \todoprop{Append-only audit trail with snapshots} \\
+  \code{ETag} and \code{If-Match} concurrency
+    & optimistic locking with a \code{version} column; a stale write gets 412, a missing
+      \code{If-Match} 428. No lost updates without holding locks
+    & \code{src/platform/database/versioning.ts}, \code{platform/http}
+    & \todoprop{ETag and If-Match concurrency} \\
+  Rotating refresh tokens
+    & opaque refresh tokens stored as digests, rotated on use, with families and reuse
+      detection. A stolen token is detected, and the guard reads no database
+    & \code{iam}, ADR-004, \code{refresh-decision.ts}
+    & \todoprop{Rotating refresh tokens} \\
+  Rate limiting and account lockout
+    & per IP, per user and per login limits in Redis; 10 failures lock an account for 15
+      minutes. Against guessing and abuse (OWASP API2, API4)
+    & \code{src/platform/rate-limit}, \code{iam/domain/login-lockout.ts}
+    & \todoprop{Rate limiting and account lockout} \\
+  Geocoding resilience, suggestion and accept flow
+    & timeout, retries, circuit breaker, rate limiter and cache around Nominatim; a
+      suggestion becomes an unverified claim that another editor verifies. The provider's
+      failure must not break the API, and the usage policy must hold
+    & \code{geo} module, ADR-005
+    & \todoprop{Geocoding resilience, suggestion and accept flow} \\
+  Completeness
+    & which of the 13 fact types a village still lacks, and a score. Editors see what to
+      collect before publishing
+    & \code{profile/domain/completeness.ts}
+    & \todoprop{Completeness} \\
+  k6 load tests with a measured optimisation
+    & read-heavy and write-heavy scenarios, a baseline, one change to search, measured again;
+      and a cache rejected by measurement. Performance claims need numbers
+    & \code{perf/}, \code{docs/performance.md}; \#111, \#112
+    & \todoprop{k6 load tests with a measured optimisation} \\
+  OpenAPI drift check
+    & CI regenerates \code{openapi.json} and fails if the committed file differs. Every API
+      change shows in the diff, and the docs cannot go stale
+    & \code{scripts/check-openapi-drift.sh}
+    & \todoprop{OpenAPI drift check} \\
+  Postman collection run with newman
+    & the sign-in flow and one request per error code, with tests, runnable in one command.
+      The error catalogue is checked against a running stack
+    & \code{docs/api/qaryati.postman_collection.json}; \#117
+    & \todoprop{Postman collection run with newman} \\
+  Real PCBS and OSM dataset with a governorate check
+    & 94 villages from census files kept in the repository; a location is accepted only
+      inside the governorate's OSM polygon. Shows the provenance model on real data
+    & \code{src/seed/regions}, \code{data/}; \#119
+    & \todoprop{Real PCBS and OSM dataset with a governorate check} \\
+  Web client with map, dark mode and right-to-left layout
+    & search with a map, profiles with sources, contributions and the editor queue, in
+      Arabic. A way to use and demonstrate the API without a tool
+    & \code{web/}; \#118
+    & \todoprop{Web client with map, dark mode and right-to-left layout} \\
+  dependency-cruiser boundaries in CI
+    & ten rules turn module and layer boundaries into failing checks. Five people kept the
+      architecture without relying on review alone
+    & \code{.dependency-cruiser.cjs}, CI \code{quality} job
+    & \todoprop{dependency-cruiser boundaries in CI} \\
+\end{longtable}
+}
+
+Most of these were in the team's own plan, \code{docs/plan/issues.json}, which is not the
+course's proposal: the claims model (ADR-003, \#26), the review workflow (\#35), the audit
+module (\#20), the geocoding resilience (\#37), the k6 work (\#47 to \#53) and the web client
+(\#61 to \#64, in a milestone marked ``not graded''). Two were not in the plan: the Postman
+collection grew out of the Apidog issue (\#58, merged in \#117), and the regional dataset
+(\#119) has no issue and was added after the API release (\cref{sec:data-sources}).

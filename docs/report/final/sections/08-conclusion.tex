@@ -1,0 +1,36 @@
+\section{Conclusion and future work}
+\label{sec:conclusion}
+
+Qaryati stores what is known about Palestinian villages as claims: values with a source, an
+author and a review state. An editor other than the author verifies each claim before the
+public sees it, disagreements between sources stay visible as conflicts, and every write
+leaves an audit entry in the same transaction. The database guards the few rules that must
+never break, and every other rule lives in tested domain code. The system is a modular
+monolith whose boundaries are checked in CI, its API contract is generated from the code,
+and its one performance change was chosen and confirmed by measurement. The 94 villages of
+the regional seed show that the model holds on real data: every census figure on a public
+page leads back to a table, a locality code and a file in the repository.
+
+The ADRs and the reports list most of the follow-up work; the item on data is this report's own:
+
+\begin{itemize}
+  \item \emph{Tooling:} revisit TypeScript 7 and Drizzle 1.0 when their tooling is ready, in
+        a new ADR if the decision changes (ADR-002).
+  \item \emph{Sessions:} a clean-up job for expired and revoked \code{refresh_token} rows
+        (ADR-004); email verification, password reset and multi-factor authentication
+        (\code{docs/security.md}).
+  \item \emph{Scale:} more than one API process, measured with the same k6 scripts; then a
+        shared geocoding limiter in Redis or a queue, because the limiter and breaker are per
+        process (ADR-005, \code{docs/performance.md}).
+  \item \emph{Search:} a partial index for preferred name claims, and a check that the
+        trigram indexes are used as the tables grow.
+  \item \emph{Operations:} the Grafana dashboard that was cut from issue \#49, on top of the
+        Prometheus metrics the API already exposes; an admin endpoint to hard-delete a single
+        claim.
+  \item \emph{Data:} more governorates from the same PCBS files, and the 26 villages
+        without a location resolved by an editor instead of by name matching.
+  \item \emph{Web client:} if the project continues, a fuller client: an \code{httpOnly}
+        refresh cookie (which needs an API change), administrator screens for accounts and the
+        audit trail, a way for contributors to follow their claims, and the \code{web} job as
+        a required check.
+\end{itemize}

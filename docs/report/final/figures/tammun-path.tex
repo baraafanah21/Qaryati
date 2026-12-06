@@ -1,0 +1,46 @@
+% One village, Tammun (PCBS 50755), from the census row to the published profile.
+% Values: data/pcbs/census-2017-table-29.txt line 297, localities-2017-class.csv line 105,
+% src/seed/regions/regions-seed.ts (sources), PR #119 (location), web/docs/screens/village-tammun.png.
+\begin{tikzpicture}[
+    node distance=5mm and 6mm,
+    stp/.style={draw=cBlue, fill=cBlue!8, thick, rounded corners=2pt, align=left,
+                 font=\footnotesize, inner sep=4pt, text width=4.6cm},
+    file/.style={stp, draw=cOrange!90!black, fill=cOrange!10},
+    pub/.style={stp, draw=cGreen!80!black, fill=cGreen!10},
+    num/.style={circle, draw=cGrey, fill=white, font=\scriptsize\bfseries, inner sep=1pt,
+                minimum size=4.5mm},
+  ]
+  \node[file] (row) {\textbf{PCBS file, committed}\\
+    \texttt{census-2017-table-29.txt}, line 297:\\
+    \texttt{Tammun\ \ 6,492\ \ 6,625\ \ 13,117\ \ 50755}\\
+    females + males = total, checked};
+  \node[stp, right=of row] (src) {\textbf{Source record} (\texttt{POST /sources})\\
+    PCBS Census 2017, Summary, 2018\\
+    type \texttt{CENSUS}, reliability 5};
+  \node[stp, right=of src] (claim) {\textbf{Claim submitted} by \texttt{seed-author}\\
+    \texttt{POPULATION}: 13\,117, \texttt{CENSUS}, 2017\\
+    question \texttt{population|v|2017|CENSUS}\\
+    locator \texttt{Table 29, locality code 50755}\\
+    status \texttt{UNVERIFIED}};
+  \node[stp, below=of claim] (ver) {\textbf{Verified} by \texttt{seed-editor}\\
+    another account (four eyes), with the note ``Checked against Table 29, locality code
+    50755 in the PCBS file.''; it becomes the preferred claim of the question};
+  \node[stp, left=of ver] (pubv) {\textbf{Village published} by \texttt{seed-editor}\\
+    after the names and governorate (guide row 104), the 2007 census and the location
+    were submitted and verified the same way};
+  \node[pub, left=of pubv] (prof) {\textbf{Public profile}\\
+    \texttt{GET /villages/tammun/profile}: 13\,117 (2017) and 10\,795 (2007), each with
+    source title, reliability and locator; location from OSM \texttt{node/332967617},
+    approximate (\cref{fig:tammun-screen})};
+  \draw[dep] (row) -- (src);
+  \draw[dep] (src) -- (claim);
+  \draw[dep] (claim) -- (ver);
+  \draw[dep] (ver) -- (pubv);
+  \draw[dep] (pubv) -- (prof);
+  \node[num] at (row.north west) {1};
+  \node[num] at (src.north west) {2};
+  \node[num] at (claim.north west) {3};
+  \node[num] at (ver.north west) {4};
+  \node[num] at (pubv.north west) {5};
+  \node[num] at (prof.north west) {6};
+\end{tikzpicture}
