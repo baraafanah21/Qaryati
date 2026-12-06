@@ -10,6 +10,8 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{microtype}
+% Commands keep both hyphens of a flag: no -- ligature in typewriter type.
+\DisableLigatures[-]{encoding=T1, family=tt*}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
@@ -101,8 +103,6 @@
 \usepackage[color=black!8, bordercolor=black!60, linecolor=black!60, textsize=footnotesize]{todonotes}
 \setlength{\marginparwidth}{2.2cm}
 % A one-line note that fits in a table cell (also listed in the list of open items).
-% \todoprop{feature}: the proposal check of section 7, listed with the feature's name.
-\newcommand{\todoprop}[1]{\fcolorbox{black!60}{black!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright\footnotesize confirm not in the proposal}}\addcontentsline{tdo}{todo}{Confirm not in the proposal: #1}}
 \newcommand{\todocell}[1]{\fcolorbox{black!60}{black!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright\footnotesize #1}}\addcontentsline{tdo}{todo}{#1}}
 
 % ---------------------------------------------------------------- links and references
@@ -140,13 +140,6 @@
 \setlist{itemsep=2pt, topsep=4pt}
 \renewcommand{\arraystretch}{1.15}
 
-% LaTeX logo at the bottom right of every page after the cover.
-\newif\ifpagelogo
-\AddToHook{shipout/foreground}{%
-  \ifpagelogo
-    \put(\paperwidth-2.5cm,-\paperheight+1.2cm){\makebox[0pt][r]{\normalsize\LaTeX}}%
-  \fi}
-
 % Public links, used on the links page and in the text.
 \newcommand{\repourl}{https://github.com/baraafanah21/Qaryati}
 
@@ -154,7 +147,6 @@
 
 \newcommand{\reporttitle}{Final project report}
 \input{cover}
-\pagelogotrue
 
 % ================================================================ links and abstract
 \pagenumbering{roman}
@@ -206,7 +198,7 @@ database time; counting results in the page statement raised read throughput at 
 by 31\%. A seed of 94 real villages, taken from PCBS census files and checked against
 OpenStreetMap boundaries, shows the provenance model on real data. The report follows the
 grading order: technologies, architecture, database, external APIs, the repository, how
-the system solves the problem, and the features added beyond the proposal.
+the system solves the problem, and the features beyond the core requirements.
 
 \clearpage
 \pdfbookmark[1]{Contents}{contents}
@@ -224,7 +216,7 @@ the system solves the problem, and the features added beyond the proposal.
 \input{sections/04-external-apis}
 \input{sections/05-repository}
 \input{sections/06-solution}
-\input{sections/07-beyond-proposal}
+\input{sections/07-beyond-core}
 \input{sections/08-conclusion}
 
 \clearpage
@@ -238,13 +230,5 @@ the system solves the problem, and the features added beyond the proposal.
 \addcontentsline{toc}{section}{References}
 \bibliographystyle{plain}
 \bibliography{references}
-
-% Kept as the last page while any \todo is left (task rules).
-\clearpage
-\phantomsection
-\addcontentsline{toc}{section}{Open items}
-\listoftodos[Open items]
-Facts the repository does not give, and checks still to make. Each one is marked where it
-is used, and the page number above links to it.
 
 \end{document}

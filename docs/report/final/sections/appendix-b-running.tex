@@ -35,7 +35,7 @@ The seed creates three accounts that share the password \code{qaryati-seed-passw
 (development only): \code{seed-author@qaryati.test} (contributor),
 \code{seed-editor@qaryati.test} (editor) and \code{seed-admin@qaryati.test} (administrator).
 The regional seed needs the API started with the real geocoder, for example
-\cmd{GEO\_PROVIDER=nominatim GEO\_USER\_AGENT='Qaryati/1.0 (university project)' docker compose up -d --build --wait}
+\cmd{GEO\_PROVIDER=nominatim GEO\_USER\_AGENT='Qaryati/1.0 (university project)' docker compose up -d -{}-build -{}-wait}
 (\code{src/seed/README.md}).
 
 The tests start their own containers, so Docker must be running. The same checks as CI:
