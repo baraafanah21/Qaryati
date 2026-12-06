@@ -1,0 +1,111 @@
+\section{Technologies and tools}
+\label{sec:technologies}
+
+ADR-002 (\code{docs/adr/0002-technology-stack.md}, accepted on 11 October 2026) records the
+main choices, and \code{docs/tech-stack.md} gives every library and tool with its role, the
+reason, the alternatives and the cost. The stack had four constraints (ADR-002,
+``Context''): the architecture is a modular monolith with hexagonal modules, so the
+framework must support modules and dependency injection; the brief requires a relational
+database, an ORM, Docker and a performance study, which needs the SQL to be visible; the
+data needs spatial queries, fuzzy Arabic and English name search and case-insensitive
+emails; and five developers with mixed experience had about seven weeks.
+
+\Cref{tab:stack} lists every technology and tool by group. Versions are the exact pins in
+\code{package.json} and \code{web/package.json} (\code{save-exact=true} in \code{.npmrc}),
+the image tags in \code{docker-compose.yml}, or the pinned versions in the files named in
+\code{docs/tech-stack.md}. The reason in the last column is the one recorded there.
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.7cm}
+                   >{\raggedright\arraybackslash}p{2.5cm}
+                   >{\raggedright\arraybackslash}p{8.5cm}@{}}
+  \caption{Technologies and tools, by group, with the version in use and why each one was
+    chosen (\texttt{docs/tech-stack.md}, ADR-002).}
+  \label{tab:stack}\\
+  \toprule
+  Technology & Version & Why it was chosen \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Technology & Version & Why it was chosen \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \multicolumn{3}{@{}l}{\textbf{Runtime and framework}} \\
+  Node.js & 24 LTS (\code{.nvmrc}) & long security support; one runtime for the whole team, in Docker and CI too \\
+  TypeScript (strict) & 6.0.3 & types act as contracts between five developers and nine modules; version 7 is not yet supported by typescript-eslint and ts-jest \\
+  NestJS (common, core, platform-express) & 12.3.2 & its module system maps to the modular monolith; dependency injection fits ports and adapters; guards and pipes centralise authentication and validation \\
+  zod & 4.6.7 & one library validates requests and the environment; Swagger 12 reads its schemas directly \\
+  nestjs-cls, @nestjs-cls/transactional & 7.0.2, 4.0.2 & request context and one transaction across modules without passing a handle through every call \\
+  pino, pino-http, nestjs-pino & 10.4.0, 11.0.0, 5.3.1 & JSON log lines with one request id and redaction, from a fast logger \\
+  @nestjs/event-emitter & 12.0.1 & in-process domain events delivered after commit \\
+  uuid (UUIDv7) & 14.0.3 & ids made in code before the insert, roughly time-ordered for B-tree indexes \\
+  jose & 6.2.14 & RS256 signing and verification with explicit algorithm, issuer and time checks \\
+  argon2 & 0.45.1 & memory-hard Argon2id password hashing \\
+  helmet & 8.3.0 & a dozen security headers in one line \\
+  @nestjs/throttler (Redis storage) & 6.8.0 & Nest's rate limiter; counters shared in Redis \\
+  prom-client & 15.1.3 & Prometheus metrics on an internal port, off the public API \\
+  Docker Compose, \code{node:24-slim} & Compose v2 & the same database, Redis and API for everyone with one command; Docker is required by the brief \\
+  \multicolumn{3}{@{}l}{\textbf{Database and extensions}} \\
+  PostgreSQL & 16 (\code{postgis/postgis:16-3.5}) & a relational database is mandatory, and PostgreSQL has the extensions the data needs \\
+  PostGIS & 3.5 & spatial queries with GiST indexes (nearby villages) \\
+  pg\_trgm & bundled & typo-tolerant name search with GIN trigram indexes, inside the database \\
+  citext & bundled & case-insensitive unique emails enforced by the database \\
+  Drizzle ORM, drizzle-kit & 0.45.4, 0.31.11 & an ORM that keeps the SQL visible for the performance study; constraints and partial, GIN and GiST indexes declared in TypeScript; 1.0 was still a release candidate \\
+  node-postgres (\code{pg}) & 8.23.1 & the driver under Drizzle and under the team's transaction adapter \\
+  \multicolumn{3}{@{}l}{\textbf{Cache}} \\
+  Redis & 7.4 (\code{redis:7.4-alpine}) & one service for rate-limit counters and the geocoding cache, shared by every API instance \\
+  ioredis & 6.1.0 & commands fail at once while Redis is down, which the fail-open rate limiter needs \\
+  lru-cache & 11.2.2 & reference data (administrative units, products) cached in process; it never changes at run time \\
+  cockatiel & 4.0.0 & retry, circuit breaker and timeout policies for the geocoder as small tested building blocks \\
+  \multicolumn{3}{@{}l}{\textbf{Testing}} \\
+  Jest, ts-jest & 30.5.2, 29.4.15 & the test stack of the NestJS 12 CommonJS template; one runner for unit, integration and end-to-end tests \\
+  Supertest, @nestjs/testing & 7.3.1, 12.3.2 & the whole application tested over HTTP \\
+  Testcontainers & 12.2.1 & a real PostGIS and Redis in tests; SQLite or mocks cannot run PostGIS or pg\_trgm \\
+  nock & 15.0.6 & reproduces each failure of the geocoder at the HTTP level, so CI needs no internet \\
+  \multicolumn{3}{@{}l}{\textbf{Quality and CI}} \\
+  ESLint, typescript-eslint & 10.13.0, 8.72.1 & catches un-awaited promises and forbids \cmd{new Date()} and random ids in business code \\
+  Prettier & 3.9.10 & no formatting debates; diffs show only real changes \\
+  dependency-cruiser & 18.7.0 & module and layer boundaries become failing CI checks \\
+  Husky, lint-staged, commitlint & 9.1.7, 17.6.0, 21.2.4 & checks before each commit; Conventional Commits with a closed scope list \\
+  GitHub Actions & \code{ubuntu-24.04} & every check on every pull request, as required merge checks \\
+  gitleaks & 8.30.1 & scans the whole Git history for committed secrets \\
+  Dependabot & GitHub & weekly grouped updates; majors of core packages held for their own issue \\
+  \multicolumn{3}{@{}l}{\textbf{API documentation}} \\
+  @nestjs/swagger & 12.0.5 & OpenAPI generated from the same zod schemas that validate requests, so it cannot drift \\
+  Apidog & hosted & the course asks for an Apidog workspace; it is built from the committed OpenAPI file and Postman collection \\
+  Postman collection, newman & v2.1 format, newman 6 & the sign-in flow and one request per error code, in Git and runnable without an account \\
+  \multicolumn{3}{@{}l}{\textbf{Performance}} \\
+  k6 (\code{grafana/k6}) & 2.4.0, pinned by digest & scripted weighted scenarios, thresholds that fail the run, per-endpoint metrics; runs from Docker \\
+  pg\_stat\_statements & bundled & shows which statement the database time goes to \\
+  \multicolumn{3}{@{}l}{\textbf{Web client}} \\
+  Vite, @vitejs/plugin-react & 8.3.8, 6.3.0 & instant dev server and a small build; no server rendering is needed \\
+  React, React Router & 19.3.1, 8.5.1 & the team's most familiar UI library \\
+  TanStack Query & 5.107.1 & server state without hand-written loading and cache code \\
+  openapi-typescript, openapi-fetch & 7.13.0, 0.17.0 & typed client from \code{openapi.json}: a field the API does not have fails \cmd{typecheck} \\
+  Vitest, Testing Library & 5.1.0, 16.3.3 & tests reuse the Vite configuration and query what a user sees \\
+  Playwright & 1.65.1 & a real browser against the real API; screenshots \\
+  \multicolumn{3}{@{}l}{\textbf{Data and maps}} \\
+  Leaflet, react-leaflet & 1.9.4, 5.0.0 & free, no API key, small \\
+  OpenStreetMap tiles & hosted & village-level detail; used under the tile usage policy (\cref{sec:osm-tiles}) \\
+  Nominatim & hosted & the OpenStreetMap geocoder for location suggestions (\cref{sec:geo}) \\
+  pdftotext (poppler-utils) & 24.02 & extracts the PCBS census tables from the published PDFs, reproducibly \\
+  xlsx-to-csv script & own, no dependency & reads the PCBS locality guide workbook exactly as stored \\
+\end{longtable}
+}
+
+\paragraph{Considered and not used.}
+ADR-002 and \code{docs/tech-stack.md} also record what the team looked at and left out.
+TypeScript~7 would break lint and tests. Express or Fastify alone would leave each member
+to invent a structure. NestJS on ES modules with Vitest would add \code{.js} extensions to
+every import for nothing at run time. MySQL has weaker spatial and fuzzy-text support.
+Prisma hides the SQL and has no PostGIS types, TypeORM has weaker result typing, MikroORM's
+unit of work hides when SQL runs, and Kysely is a query builder, not the ORM the brief
+asks for. class-validator would be a second validation library next to zod, and SQLite or
+mocks in tests cannot run the queries that matter most. Three planned pieces were dropped
+after a decision, each recorded: a BullMQ geocoding queue (issue \#41, rejected in
+ADR-005), a Redis cache of the village profile (issue \#45, rejected by measurement,
+\cref{sec:profile-cache}) and a Grafana dashboard (cut from issue \#49). For the web client
+the team passed over Next.js (server rendering it does not need), MapLibre and Google Maps
+(a tile provider key or billing) and Cypress.

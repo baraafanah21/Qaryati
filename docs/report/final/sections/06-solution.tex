@@ -1,0 +1,1087 @@
+\section{How the system solves the problem}
+\label{sec:solution}
+
+\subsection{The problem and what the system must do}
+
+Two things go wrong when facts about villages are kept in an ordinary database. Sources
+\emph{disagree}, and a table with one value per field forces someone to pick one and drop
+the rest. And facts \emph{get lost or overwritten}: the last writer wins, a correction
+erases what it corrected, and nobody can later say who changed what, from which source.
+Qaryati answers both with six mechanisms, described in turn below: claims with sources
+instead of overwritable values (\cref{sec:claims}), four-eyes review, preferred claims,
+computed conflicts, completeness, and an append-only audit trail. Security, performance,
+testing and the user interface then make the answer usable and safe.
+
+\Cref{tab:scope} gives the scope of the delivered system, and the plan's issues group into
+the functional requirements below by module (\code{docs/plan/issues.json}; the behaviour is
+in the module READMEs under \code{src/modules/}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Scope of the delivered system, from the README scope table.}
+  \label{tab:scope}
+  \begin{tabularx}{\textwidth}{@{}XX@{}}
+    \toprule
+    In scope & Out of scope \\
+    \midrule
+    A versioned REST API (\code{/api/v1}) with an OpenAPI contract and an Apidog workspace
+      & Email verification, password reset, multi-factor authentication \\
+    Villages, 13 kinds of sourced facts, sources, review workflow, conflicts,
+    completeness, village profile, search, nearby villages
+      & Several API instances and a shared geocoder budget (the system was measured on
+        one instance) \\
+    Accounts with three roles, JWT access tokens and rotating refresh tokens, rate limits,
+    lockout
+      & Bulk import of external datasets \\
+    An append-only audit trail of every write & \\
+    Geocoding suggestions from an external API (Nominatim) behind a resilient port & \\
+    Load tests (k6), one measured optimisation, Docker Compose deployment & \\
+    A web client in Arabic (\code{web/}, v1.1.0): search with a map, village profiles,
+    contributions, the editor queue & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+
+\paragraph{iam (identity and access).}
+\begin{itemize}
+  \item Anyone can register; a new account is always an active \code{CONTRIBUTOR}.
+  \item A user logs in with email and password and receives an access token and a refresh
+        token; the client refreshes and logs out with the refresh token.
+  \item \cmd{GET /auth/me} returns the caller's account as stored, so a changed role shows
+        at once.
+  \item An administrator lists accounts and changes the role or status of any account
+        except their own.
+\end{itemize}
+
+\paragraph{curation (sources and review).}
+\begin{itemize}
+  \item Any signed-in user records a source (book, article, census, government dataset,
+        archive, oral history, website or external API) with a reliability score from
+        1 to 5.
+  \item Editors verify, dispute, reject or prefer claims of every fact type through one
+        set of endpoints (\code{/claims/{id}/verify} and its siblings).
+  \item Editors read a review queue of unverified or disputed claims, oldest first, and a
+        list of conflicts: questions whose live claims hold more than one value.
+\end{itemize}
+
+\paragraph{village (the core record).}
+\begin{itemize}
+  \item Any signed-in user creates a village as a draft; editors publish and archive it;
+        an administrator may hard-delete it.
+  \item Users submit six kinds of village facts as claims: names, name origin,
+        administrative affiliation, location, measures (elevation, area) and relations
+        to other villages.
+  \item Anyone searches villages by a partial or misspelt name in Arabic or English,
+        filters by governorate and settlement status, sorts and pages the results.
+  \item Anyone lists the published villages near a village, nearest first.
+\end{itemize}
+
+\paragraph{population, heritage, economy (content).}
+\begin{itemize}
+  \item Population records per village, year and count type, with a source required on
+        submission, a warning when the average yearly change against the nearest record
+        exceeds 50\%, and statistics per series (\code{src/modules/population/README.md}).
+  \item History overview, historical events (source required), landmarks and cultural
+        items.
+  \item Products of a village (from 15 seeded products), facilities, and a list of the
+        villages that produce a given product.
+\end{itemize}
+
+\paragraph{geo (geocoding).}
+Editors ask for coordinate suggestions for a village from an external geocoder and accept
+one, which becomes an unverified location claim that another editor must verify.
+
+\paragraph{profile (read-only composition).}
+Anyone reads the profile of a published village: every published fact with its source.
+Editors read a completeness score: which of the 13 fact types still lack a published
+claim.
+
+\paragraph{audit (change history).}
+Every write is recorded. Editors read the change log of one village; administrators read
+and filter the whole trail.
+
+
+\subsection{Claims with sources instead of overwritable values}
+\label{sec:claims}
+
+Every fact is a claim: a value, a source, an author and a review state, stored as one row of
+\code{claim} and one row of a typed fact table (\cref{sec:claims-schema}). Each claim answers
+a question (\code{group_key}); many claims may answer the same question, and none of them
+replaces another.
+
+\paragraph{Corrections are new claims.}
+A fact row cannot change once its claim is reviewed. The author may edit or withdraw a
+claim only while it is \code{UNVERIFIED}; a later correction is a new claim whose
+\code{supersedes_id} points at the old one, and the old one stays as history.
+
+\subsubsection{The claim lifecycle}
+
+\Cref{fig:claim-lifecycle} shows the states of a claim and who may move it between them.
+The transition table is a constant in \code{src/modules/curation/domain/claim-transitions.ts}:
+\code{UNVERIFIED} may become \code{VERIFIED}, \code{REJECTED}, \code{DISPUTED} or
+\code{WITHDRAWN}; \code{DISPUTED} may become \code{VERIFIED} or \code{REJECTED};
+\code{VERIFIED} may only become \code{DISPUTED}; \code{REJECTED} and \code{WITHDRAWN} are
+terminal. ``Preferred'' is a flag on a verified claim, not a status, and the database
+refuses a preferred claim that is not verified.
+
+The \textbf{four-eyes rule} says that the author of a claim never verifies, disputes or
+rejects it. Every published fact has therefore been seen by at least two people. Preferring
+has no four-eyes rule, because the claim was already verified by someone other than its
+author (\code{src/modules/curation/README.md}, ``Claim review'').
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/claim-lifecycle}
+  \caption[Claim lifecycle]{Claim lifecycle (\texttt{claim-transitions.ts},
+    \texttt{claim-preference.ts}). Colours follow the meaning of the state, and each
+    state is also named. A dagger marks a review action under the four-eyes rule: the
+    editor may not be the claim's author. Rejected and withdrawn claims are terminal but
+    stay in the table as evidence.}
+  \label{fig:claim-lifecycle}
+\end{figure}
+
+\subsubsection{A rule that lives in code}
+
+The project rule is that the database guards the shape and integrity of the data while
+domain code owns the business rules, so that a rule change never needs a migration
+(\code{docs/data-model.md}). \Cref{lst:review} is the review method of the \code{Claim}
+entity. The four-eyes check, the allowed transition, ``verified needs a source'' and
+``reject and dispute need a note'' are all here, in plain TypeScript that a unit test runs
+in milliseconds without a database. Of these four rules, the database repeats only
+``verified needs a source'', as a \code{CHECK}, because it must hold even if the code has
+a bug.
+
+\begin{lstlisting}[language=TypeScript, caption={\texttt{Claim.review}, from \texttt{src/modules/curation/domain/claim.ts}, lines 186 to 216.}, label={lst:review}, firstnumber=186]
+review(input: {
+  reviewerId: string;
+  status: 'VERIFIED' | 'DISPUTED' | 'REJECTED';
+  note?: string | null;
+  now: Date;
+}): Claim {
+  if (input.reviewerId === this.props.createdBy) {
+    throw new ForbiddenError('Claim authors cannot review their own claims.', {
+      code: ErrorCode.SELF_VERIFICATION_FORBIDDEN,
+    });
+  }
+
+  assertClaimTransition(this.props.status, input.status);
+
+  if (input.status === 'VERIFIED' && this.props.sourceId === null) {
+    throw new BusinessRuleViolationError('A verified claim must have a source.');
+  }
+
+  if ((input.status === 'REJECTED' || input.status === 'DISPUTED') && !input.note?.trim()) {
+    throw new BusinessRuleViolationError('A review note is required for this decision.');
+  }
+
+  return new Claim({
+    ...this.props,
+    status: input.status,
+    isPreferred: input.status === 'VERIFIED' ? this.props.isPreferred : false,
+    reviewedBy: input.reviewerId,
+    reviewedAt: input.now,
+    reviewNote: input.note?.trim() || null,
+  });
+}
+\end{lstlisting}
+
+How the preferred flag moves is a second pure function, \code{decidePreference} in
+\code{claim-preference.ts}. The use case \code{ReviewClaim} reads the facts, applies
+\code{Claim.review}, writes the old flag off first and the new one on second, calls the
+owner's projection hook and records the audit entry, all in one transaction.
+
+\subsubsection{Why this model}
+
+ADR-003 compared three alternatives:
+
+\begin{itemize}
+  \item \emph{Copy source and review columns into each fact table.} No join on reads, but
+        13 copies of the same columns, constraints and indexes, and the review queue and
+        the conflict list would become a \code{UNION} of 13 tables.
+  \item \emph{One generic claim table with a JSON value.} One table, but no typed columns,
+        so values could not be queried, sorted or constrained.
+  \item \emph{Edit facts in place and keep an audit log.} The simplest tables, but only one
+        value per fact; the disagreement between sources would live only in the log.
+\end{itemize}
+
+The chosen model has costs, and the ADR lists them: every fact read joins \code{claim} (one
+to one on the primary key), \code{group_key} and \code{value_hash} must be built the same
+way everywhere (one pure function per type), the cross-module foreign keys are raw SQL in
+custom migrations, and reviewed facts are immutable, so every correction is a new claim.
+In return, one set of curation endpoints serves every module, and the review queue and the
+conflict list are one query each.
+
+\subsection{Sources and four-eyes review}
+
+A source is a book, an article, a census, a government dataset, an archive, an oral
+history, a website or an external API, with its bibliographic fields and a
+\textbf{reliability} score from 1 to 5 (\code{src/modules/curation/README.md}). Sources are not
+reviewed; the score is the editors' judgement of the source as a whole. Four rules tie
+claims to sources:
+
+\begin{itemize}
+  \item \emph{Nothing is verified without a source.} The \code{CHECK} on \code{claim}
+        holds this even if the code has a bug.
+  \item \emph{Some facts need a source from the start.} Population, name-origin and
+        historical-event claims are refused with 422 when submitted without one (the list
+        \code{SOURCE_REQUIRED_ON_SUBMIT} in \code{curation/domain/claim-values.ts}).
+  \item \emph{The same value from the same source cannot be entered twice}
+        (\code{claim_no_duplicate}, 409 \code{DUPLICATE}). The same value from another source
+        is a confirmation and is accepted.
+  \item \emph{Every published fact carries its provenance.} The profile returns each fact
+        with \code{claimId}, the source's id, title and reliability, the
+        \code{sourceLocator} (page, table or record inside the source) and \code{verifiedAt}.
+\end{itemize}
+
+An editor reviews every claim before the public sees it, and never their own
+(\cref{fig:claim-lifecycle}). A rejection or a dispute needs a note, so every decision has a
+reason in the record. Population claims add one more check: when the average yearly change
+against the nearest published record of the same count type exceeds 50\%, the answer carries
+the warning \code{ANOMALY_SUSPECTED}. It is a warning, not an error, so a real but unusual
+number can still be submitted and reviewed (\code{src/modules/population/README.md}).
+
+
+\subsection{Preferred claims and computed conflicts}
+
+The first verified claim of a question becomes its \textbf{preferred} claim, and the
+preferred claims are what the public reads; an editor can move the flag to another verified
+claim with \cmd{POST /claims/\{id\}/prefer}. The use case writes the old flag off first and
+the new one on second in one transaction, and the partial unique index
+\code{claim_one_preferred} decides a race between two editors (\cref{sec:claims-schema}).
+
+A conflict is a question whose live claims (\code{UNVERIFIED}, \code{VERIFIED},
+\code{DISPUTED}) hold more than one distinct value. One query finds them all
+(\cref{lst:conflicts}), and no background job marks rows as conflicting, so nothing goes
+stale when a claim is withdrawn.
+
+\begin{lstlisting}[language=SQL, caption={The conflict query, from \texttt{docs/data-model.md}.}, label={lst:conflicts}]
+SELECT group_key, count(DISTINCT value_hash) AS distinct_values
+FROM claim
+WHERE status IN ('UNVERIFIED','VERIFIED','DISPUTED')
+GROUP BY group_key
+HAVING count(DISTINCT value_hash) > 1;
+\end{lstlisting}
+
+\cmd{GET /curation/conflicts} is the editors' inbox. Issue \#40 first
+asked to mark conflicting population records \code{DISPUTED} automatically. The team did not
+do it, for two reasons written in the curation README: one wrong entry would silently dispute
+and unpublish a verified fact, and a stored mark would go stale as soon as a claim is
+withdrawn or rejected. An editor resolves a conflict by verifying or preferring the right
+claim and rejecting or disputing the others, each with a note.
+
+
+\subsection{Completeness}
+
+\cmd{GET /villages/\{id\}/completeness} (editors) lists the fact types that have no preferred
+claim yet and a score, computed in \code{profile/domain/completeness.ts} as
+$\lfloor \mathit{present} \times 100 / 13 \rfloor$, where $\mathit{present}$ is the number of
+the 13 claim types with a published claim. Editors use it to see what a village still needs
+before they publish it.
+
+
+\subsection{The audit trail}
+\label{sec:audit-trail}
+
+Every write use case calls \code{AuditRecorder.record} inside its transaction. The entry
+holds the action (\code{claim.verified}, \code{village.published}, \ldots), the entity, the
+village, the actor, the request id, the time, and \code{before} and \code{after} snapshots.
+Editors read one village's change log; administrators read and filter the whole trail.
+
+The snapshots pass through an allow-list, \code{src/modules/audit/domain/snapshot-policy.ts},
+which names the fields kept for each entity type. On top of it, any key that matches
+\code{password}, \code{token}, \code{secret} or \code{hash} is always dropped, except the
+claim's \code{valueHash}, which is a digest of a public value. An entity type without an entry
+makes \code{record} throw and the change roll back: forgetting the entry breaks the write in
+a test instead of leaking fields in production.
+
+\paragraph{Why the email is not in the trail.}
+The trail is never deleted from, so it must not hold personal data. When registration was
+first built (issue \#14, commit \code{5bc1028}), the account's own \code{snapshot()} method
+returned the email with the role and status. The audit module (issue \#20, commit
+\code{23169f3}) introduced the allow-list with \code{UserAccount} limited to the role and the
+status, and the comment ``No email: the trail is never purged, so it holds no personal data;
+\code{entityId} identifies the user.'' The entity's \code{snapshot()} still returns the email
+on \code{main} (\code{src/modules/iam/domain/user-account.ts}); the allow-list drops it before
+anything is stored. Today the policy keeps \code{role}, \code{status}, \code{lockedUntil} and
+\code{revokedCount} for an account.
+
+\paragraph{Why nothing is silently overwritten.}
+
+\Cref{tab:no-overwrite} summarises what happens in the situations that, in a simpler system,
+would overwrite or lose data.
+
+\begin{table}[htbp]
+  \centering
+  \caption{What happens instead of an overwrite (\texttt{docs/data-quality.md}).}
+  \label{tab:no-overwrite}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm} X@{}}
+    \toprule
+    Situation & What happens \\
+    \midrule
+    A second source gives a different number & a new claim; the question appears in the conflict list; the published value changes only when an editor prefers the new claim \\
+    Someone corrects a published fact & a new claim with \code{supersedes_id}; the old one stays verified until an editor moves the preferred flag \\
+    Two people edit the same record at once & the second write gets 412 and must reload \\
+    An editor changes the published answer & \code{prefer} moves the flag in one transaction; the audit entry names the previous preferred claim \\
+    A fact is wrong & an editor disputes or rejects it with a note; the row stays as evidence \\
+    Spam or personal data & the only real delete: an administrator, audited, with the audit entry outliving the row \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Seed data that says what it is}
+\label{sec:seed}
+
+The repository has two development seeds (\code{src/seed/README.md}). Both refuse to run with
+\cmd{NODE\_ENV=production}, and neither touches a production database.
+
+\cmd{npm run db:seed} writes 15 villages through the running API. The names and places are
+real villages (Beit Furik, Sebastia, Burqin, Arraba, Zababdeh, Battir, Al-Walaja, Beit Ummar,
+Taybeh, Jifna, Aboud, Bil'in, Kafr Qaddum, Lifta and Deir Yassin), and the coordinates are
+approximate and stored as \code{APPROXIMATE}. Every number (population, years) and every name
+origin is a plausible sample, not a figure from a cited source. The seed says so in the data
+itself: every claim cites one of two seed sources whose titles end in ``(illustrative)'',
+whose notes say the values are illustrative, and whose reliability is 1, the lowest score. A
+contributor account submits each claim and a different editor account verifies it, so even
+the sample data passes the four-eyes rule and leaves real audit entries.
+
+This is the provenance model working as designed. A reader of the village page does not
+have to trust the number: the page shows the source next to it, and the source states that
+it is an illustration (\cref{fig:screens}). For the same reason, this report quotes no seed
+value as a fact about any village.
+
+\cmd{npm run db:seed:perf} bulk-loads 800 synthetic villages for the load tests, with names
+built from common name parts and every fact citing one of three sources titled ``Synthetic
+perf dataset: \ldots''. It writes as the owner role and bypasses the API and the audit trail
+on purpose: it is a fixture loader, not a user action. Its \code{group_key} and
+\code{value_hash} come from the owning modules' own functions, so submitting one of its
+values again through the API answers 409, exactly as for real data.
+
+\subsection{A worked example: Tammun, from census row to public page}
+\label{sec:worked-example}
+
+The regional seed (\cref{sec:data-sources}) wrote 94 real villages through the API, with
+no shortcut: each value went through the same endpoints, rules and review as a person's
+contribution would. \Cref{fig:tammun-path} follows one value, the 2017 population of Tammun
+in the Tubas governorate, PCBS locality code 50755.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/tammun-path}
+  \caption[One value followed from a PCBS row to the public profile]{One value followed
+    from a PCBS row to the public profile. Orange is a file in the repository, blue the API
+    calls and their effect in the database, green what an anonymous reader sees.}
+  \label{fig:tammun-path}
+\end{figure}
+
+\begin{enumerate}
+  \item \emph{The row.} Line 297 of \code{data/pcbs/census-2017-table-29.txt}, extracted
+        from page 116 to 130 of the PCBS PDF, reads \cmd{Tammun 6,492 6,625 13,117 50755}:
+        females, males, both sexes, locality code. The reader checks
+        $6\,492 + 6\,625 = 13\,117$ before it uses the row. The 2007 row (Table 26) gives
+        10\,795, and $5\,393 + 5\,402 = 10\,795$. The guide's row 104 gives the Arabic and
+        English names and the Tubas governorate for the same code.
+  \item \emph{The source.} The seed records the census once as a source: title, publisher
+        (PCBS), year 2018, the PDF's URL, type \code{CENSUS}, reliability 5. Every claim
+        that comes from it points at this one record.
+  \item \emph{The claim.} The contributor account \code{seed-author} submits a
+        \code{POPULATION} claim of 13\,117, census, 2017, with the locator
+        \cmd{Table 29, locality code 50755}. The population module builds the question
+        \code{population|v|2017|CENSUS} and the value hash; the claim is
+        \code{UNVERIFIED}, and the public cannot see it.
+  \item \emph{The review.} The editor account \code{seed-editor}, a different person in
+        the four-eyes sense, verifies it with the note ``Checked against Table 29,
+        locality code 50755 in the PCBS file.'' It is the first verified claim of its
+        question, so it becomes preferred. Both steps leave audit entries.
+  \item \emph{The rest of the village.} The names and the governorate (citing the guide,
+        locator \cmd{locality code 50755}) and the 2007 census go through the same steps. An
+        administrator account asks the geocoder for suggestions and accepts OSM
+        \code{node/332967617}, whose name matches PCBS and whose point lies inside the
+        Tubas polygon; the editor verifies the resulting \code{APPROXIMATE} location
+        claim, cited to ``OpenStreetMap Nominatim'' with reliability 3. Then the editor
+        publishes the village.
+  \item \emph{The page.} \cmd{GET /villages/tammun/profile} now returns both census
+        figures with their source, reliability and locator, and the web client shows them
+        (\cref{fig:tammun-screen}).
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.62\textwidth]{figures/screens/village-tammun-top.png}
+  \caption[The Tammun profile in the web client]{The top of the Tammun profile in the web
+    client, from the regional data (\texttt{web/docs/screens/village-tammun.png}, cropped).
+    The side panel gives the location with its source (OpenStreetMap Nominatim,
+    \texttt{node/332967617}) and the governorate with its source (the PCBS guide,
+    \texttt{locality code 50755}); the population table below the chart lists 13\,117
+    (2017) and 10\,795 (2007), each with the census title and its table and locality
+    code.}
+  \label{fig:tammun-screen}
+\end{figure}
+
+A reader who doubts the 13\,117 can follow it back without trusting Qaryati: the page names
+the table and the locality code, the source record names the PDF's URL, and the repository
+holds the PDF, its SHA-256 digest and the extracted line. A value no file gives is left
+out: Khirbet Tana has no row in the 2007 table, so it has a 2017 census claim and no 2007
+one. If a second source later gives another number for Tammun in 2017, it becomes a second
+claim of the same question, the question appears in the conflict list, and the published
+value changes only if an editor prefers the new claim.
+
+\subsection{Security}
+\label{sec:security}
+
+
+\code{docs/security.md} describes authentication, the permission matrix, the defences around
+the API and the security review (issue \#52). ADR-004 (\code{docs/adr/0004-token-design.md})
+records the token design.
+
+\subsubsection{Authentication and token design}
+
+The API is used by clients that send a credential on every request: Apidog, scripts and the
+web client. Every route is authenticated by default, so the check runs on almost every
+request and should not cost a database or Redis read. A credential must also be stoppable
+when an account is disabled or a token is stolen. ADR-004 resolves this with two tokens,
+following the bearer-token model of OAuth~2.0~\cite{rfc6749,rfc6750}:
+
+\begin{itemize}
+  \item \emph{Access token:} a JWT signed with RS256, with issuer, a UUID subject, one role,
+        and integer \code{iat} and \code{exp}. It lives 15 minutes (\code{JWT_ACCESS_TTL}) and
+        is never stored. The guard verifies it with the public key alone and reads no
+        database.
+  \item \emph{Refresh token:} 32 random bytes in base64url, returned once in clear. Only its
+        SHA-256 hex digest is stored, in \code{refresh_token.token_hash}, with the user, a
+        family id, the expiry (\code{JWT_REFRESH_TTL}, 7 days), \code{revoked_at} and
+        \code{replaced_by_id}.
+\end{itemize}
+
+\paragraph{Rotation and reuse detection.}
+Login starts a \textbf{family}: one sign-in on one device. Each refresh revokes the presented
+token, links it to its successor and issues a new token in the same family. The decision is
+a pure function, \code{decideRefresh} in \code{src/modules/iam/domain/refresh-decision.ts},
+with five outcomes: \code{ROTATE}, \code{REUSE_DETECTED}, \code{REJECT_EXPIRED},
+\code{REJECT_UNKNOWN} and \code{REJECT_USER_INACTIVE}. A revoked token presented again means
+someone kept an old copy, and the server cannot tell the thief from the real client, so the
+whole family is revoked and the event is audited as \code{session.reuse_detected}. The use
+case commits that revocation before it throws the 401. The presented row is read
+\cmd{FOR UPDATE}, so of two concurrent refreshes with one token exactly one wins. Every
+rejection, for any reason, is the same 401 \code{INVALID_CREDENTIALS}.
+
+\Cref{fig:auth-sequence} shows the four steps a client goes through.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/auth-sequence}
+  \caption[Login, an authorised request, refresh and logout]{Login, an authorised request,
+    refresh and logout (\texttt{docs/security.md}). The authorised request in the middle
+    touches no database: the guard checks the signature, issuer, lifetime and role with the
+    public key. Only login, refresh and logout read or write \texttt{refresh\_token}, and the
+    raw refresh token never reaches the database.}
+  \label{fig:auth-sequence}
+\end{figure}
+
+\paragraph{Passwords and keys.}
+Passwords are hashed with Argon2id (m = 19\,456~KiB, t = 2, p = 1) and must be 10 to 128
+characters. A login with an unknown email is verified against a fixed dummy hash of the same
+cost, so the timing does not reveal whether an account exists. The RSA key pair (at least
+2048 bits) is read once at startup from secret files, never from the environment or the
+repository; startup rejects missing, mismatched or short keys.
+
+\subsubsection{Roles and the permission matrix}
+
+There are three roles, ordered \code{CONTRIBUTOR} $\leq$ \code{EDITOR} $\leq$ \code{ADMIN},
+and a higher role can do everything a lower one can. Registration always creates a
+contributor; only an administrator changes a role, and never their own (422
+\code{SELF_ADMINISTRATION_FORBIDDEN}). Route-level checks are \code{@Roles(...)}; ownership
+and workflow rules (author only, four eyes, draft only) are domain code that answers 403 or
+422. \Cref{tab:permissions} condenses the matrix of \code{docs/security.md}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Permission matrix, condensed from \texttt{docs/security.md}. ``Any user'' means any
+    signed-in account.}
+  \label{tab:permissions}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}
+                                  >{\raggedright\arraybackslash}p{2.6cm}
+                                  >{\raggedright\arraybackslash}p{2.4cm}
+                                  >{\raggedright\arraybackslash}X
+                                  >{\raggedright\arraybackslash}p{2.6cm}@{}}
+    \toprule
+    Information & Read (anonymous) & Create & Edit & Review \\
+    \midrule
+    Village record & published only & any user, as draft & editor; creator while draft & publish, archive: editor \\
+    Village facts, population, heritage, economy & preferred claims & any user (unverified claim) & the author while unverified; otherwise a new claim & editor, never the author \\
+    Location suggestions & no & accept: editor & no & another editor \\
+    Sources & no & any user & creator or editor & not reviewed \\
+    Review queue, conflicts & no & n/a & n/a & editor \\
+    User accounts & own account only & self-registration & role, status: admin, not own & n/a \\
+    Audit trail & no & every write & never & n/a \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\code{test/route-access.e2e-spec.ts} walks every operation of the OpenAPI document without a
+token and proves that each protected route answers 401 and that the only public routes that
+are not a \code{GET} are register, login, refresh and logout.
+
+\subsubsection{Rate limits, lockout and hardening}
+
+\begin{itemize}
+  \item \emph{Rate limits} (\code{src/platform/rate-limit}, counters in Redis): 120 requests
+        per minute per IP for anonymous callers, 300 per minute per user, and on top 5 login
+        attempts per minute per IP and email. Over a limit the answer is 429
+        \code{RATE_LIMITED} with \code{Retry-After}.
+  \item \emph{Lockout} (\code{src/modules/iam/domain/login-lockout.ts}): 10 consecutive
+        failures lock the account for 15 minutes. A locked account answers exactly like a
+        wrong password, and failures during a lock neither count nor extend it, so nobody
+        can lock an account for more than 15 minutes at a time.
+  \item \emph{HTTP hardening} (\code{src/platform/http/configure-app.ts}): helmet sets the
+        security headers and removes \code{X-Powered-By}; CORS allows only the origins in
+        \code{CORS_ORIGINS}, empty by default; bodies are limited to 1~MB.
+        \cmd{TRUST\_PROXY=true} is refused, so a client cannot choose its own IP through
+        \code{X-Forwarded-For} to dodge the rate limits.
+  \item \emph{Secrets:} JWT keys are files mounted as Compose secrets; \code{.env} is
+        git-ignored; gitleaks scans the whole Git history in CI. \code{GEO_USER_AGENT} may not
+        contain \code{@}, so no personal email is sent to a third party.
+  \item \emph{Logs and the trail:} keys named \code{password}, \code{token},
+        \code{accessToken}, \code{refreshToken} or \code{secret} and the \code{authorization}
+        and \code{cookie} headers are redacted at any depth; the audit trail keeps
+        allow-listed fields only. \code{test/logging-secrets.e2e-spec.ts} registers, logs in
+        and refreshes, then asserts that no password, token, hash or full email appears in
+        the logs.
+\end{itemize}
+
+\subsubsection{OWASP API Security Top 10 review}
+
+\Cref{tab:owasp} is the review of issue \#52 against the 2023 edition of the OWASP API
+Security Top 10~\cite{owasp-api-2023}. Every row names the evidence in the repository.
+The dependency scan found 0 vulnerabilities in runtime dependencies (\cmd{npm audit
+--omit=dev}); the remaining moderate findings are in development tools only.
+
+\begin{table}[htbp]
+  \centering
+  \caption{OWASP API Security Top 10 (2023) review, from \texttt{docs/security.md}.}
+  \label{tab:owasp}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}
+                                  >{\raggedright\arraybackslash}X
+                                  >{\raggedright\arraybackslash}p{4.4cm}@{}}
+    \toprule
+    Risk & What the system does & Evidence \\
+    \midrule
+    API1 Broken object level authorisation
+      & Ownership checked in the domain: only the author edits or withdraws a claim; anonymous callers never see drafts
+      & \code{test/population/population.e2e-spec.ts}, \code{test/village/village-facts.e2e-spec.ts} \\
+    API2 Broken authentication
+      & RS256 access tokens, hashed rotating refresh tokens with reuse detection, Argon2id, lockout, one 401 for every failure
+      & \code{test/iam-auth.e2e-spec.ts}, \code{test/iam-sessions.e2e-spec.ts}, \code{test/security.e2e-spec.ts} \\
+    API3 Broken object property level authorisation
+      & Strict bodies reject extra properties; responses never carry a hash or token; audit snapshot allow-list
+      & \code{test/problem-details.e2e-spec.ts}, \code{snapshot-policy.spec.ts} \\
+    API4 Unrestricted resource consumption
+      & Rate limits; page size at most 100; 1~MB body limit; 5~s statement timeout; geocoder queue timeout
+      & \code{test/security.e2e-spec.ts}, migration \code{0025} \\
+    API5 Broken function level authorisation
+      & Global guard; \code{@Roles} on every write and editor or admin route; public writes limited to sign-in
+      & \code{test/route-access.e2e-spec.ts}, \code{test/iam-users.e2e-spec.ts} \\
+    API6 Unrestricted access to sensitive business flows
+      & Four eyes; an admin cannot change their own account; duplicate claim index; lockout
+      & \code{test/curation/claims.e2e-spec.ts} \\
+    API7 Server-side request forgery
+      & The only outbound call is the geocoder; its URL comes from configuration, never from a client
+      & \code{nominatim-geocoding.adapter.ts} \\
+    API8 Security misconfiguration
+      & helmet, CORS allow-list, Swagger off in production, no stack traces, least-privilege database role, configuration validated at startup
+      & \code{test/security.e2e-spec.ts}, \code{test/database-roles.int-spec.ts} \\
+    API9 Improper inventory management
+      & One versioned prefix; OpenAPI generated from code and checked in CI; no undocumented routes
+      & \code{openapi:check}, \code{test/route-access.e2e-spec.ts} \\
+    API10 Unsafe consumption of APIs
+      & The geocoder's answer is validated with zod and range-checked, never forwarded; timeouts, retries only on transient errors, a circuit breaker
+      & \code{nominatim-geocoding.adapter.spec.ts}, \code{resilient-geocoder.spec.ts} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Known limits}
+
+\code{docs/security.md} states the limits of v1.0.0 plainly, and they hold on \code{main}:
+
+\begin{itemize}
+  \item An access token cannot be revoked before it expires. After logout, a role change or
+        disabling the account, it stays valid for at most 15 minutes. \cmd{GET /auth/me}
+        reads the database and shows the change at once.
+  \item Registration reveals whether an email is registered (409 \code{DUPLICATE}); the rate
+        limits are the only mitigation. Login does not reveal it.
+  \item There is no email verification, password reset or multi-factor authentication.
+  \item There is no endpoint to hard-delete a single claim; removing one is a database
+        operation as the owner role.
+  \item Expired and revoked \code{refresh_token} rows are not purged.
+  \item The geocoder's rate limiter and circuit breaker are per process.
+  \item Rate limits fail open when Redis is down: the API keeps answering and
+        \code{/health/ready} reports 503.
+\end{itemize}
+
+\subsection{Performance}
+\label{sec:performance}
+
+
+The team load-tested the API with k6, measured a baseline before changing anything, found
+one bottleneck, fixed it with one change, and measured again. \code{docs/performance.md}
+describes the method and the optimisation report; \code{docs/performance/baseline.md} is the
+untouched baseline; the raw k6 summaries, top-statement dumps, wait samples and
+\code{EXPLAIN} outputs are in \code{docs/performance/raw/}.
+
+\subsubsection{Method}
+
+\paragraph{Rules.} A run that misses a threshold fails and is reported as it is; no request
+is dropped from the statistics. The dataset is deterministic, k6 is pinned by digest, and a
+later report runs the same commands on the same machine and dataset.
+
+\paragraph{Setup.} All runs used one laptop: an Intel Core i7-12650H with 16 logical CPUs and
+15~GB of memory, Docker Engine 29.6.1, one API container (Node 24.22.3, one process,
+\cmd{NODE\_ENV=production}), PostgreSQL 16.9 with PostGIS 3.5, Redis 7.4 and k6 2.4.0 in a
+container on the Compose network. The perf profile (\code{docker-compose.perf.yml}) turns on
+\code{pg_stat_statements} and logs every statement slower than 100 ms. It also turns rate
+limiting off: k6 runs in one container, so every virtual user has the same IP, and with the
+limit on a read test would get 120 answers per minute and measure the limiter instead of the
+API. A separate script checks the limiter on the normal stack; in the baseline run the 121st
+request got the 429 with \code{Retry-After}.
+
+\paragraph{Dataset.} \cmd{npm run db:seed} and \cmd{npm run db:seed:perf} give 815 villages
+and 10\,069 claims, all verified and preferred, so every profile, search hit and population
+history the test asks for is a full one (\cref{sec:seed}).
+
+\paragraph{Scenarios.}
+\begin{itemize}
+  \item \emph{Read-heavy} (\code{perf/read-heavy.js}): anonymous visitors. 50\% search by a
+        partial name, 30\% village profile, 20\% population history. Ramp to 50 virtual users
+        in 30 s, hold 2 min, think time 0.1 to 0.5 s. Thresholds: under 1\% failures and p95
+        under 500 ms, overall and per endpoint group.
+  \item \emph{Write-heavy} (\code{perf/write-heavy.js}): signed-in contributors. 60\% add a
+        population record, 30\% add a landmark, 10\% read a draft village and \code{PATCH} it
+        with \code{If-Match}. 40 virtual users on 20 accounts, so two users really race on one
+        draft; a 412 is counted separately and is not an error. Thresholds: under 1\% failures
+        and p95 under 800 ms.
+  \item \emph{Saturation runs} repeat both with \cmd{THINK=0} and a 1 min hold, to find how
+        much the single API process serves.
+\end{itemize}
+
+\subsubsection{Baseline and the bottleneck}
+
+The baseline was measured on 25 November 2026 on commit \code{483792a}. All thresholds
+passed and no run had an error. At the default read load the p95 was 11.26 ms overall; at
+saturation the API served 876.1 requests per second with a p95 of 91.61 ms
+(\code{docs/performance/baseline.md}). The top-statement dumps showed where the database
+spent its time. In the read test, two statements took 98\% of it, and both belonged to
+search: the page query and a \code{count(*)} with the same \code{WHERE}. Every profile
+statement was under 1\%.
+
+\paragraph{Root cause.} Each search sent two statements at once with \code{Promise.all}: the
+page, and \code{count(*)} for \code{totalElements}. The expensive part is the \code{WHERE}: a
+\code{UNION} of three trigram matches over the Arabic name, the English name and the preferred
+alternative names joined to their claims. Every search therefore did the matching twice and
+held two of the pool's 10 connections (\code{docs/performance.md}, ``Read path'').
+
+\paragraph{Options measured.} \Cref{tab:explain} compares the statements with
+\cmd{EXPLAIN (ANALYZE, BUFFERS)} for the Arabic search term for ``Beit'', which matched 110
+villages; the other two terms tested had the same shape. Option D, the ids in a materialised
+CTE, saved the same work but added a materialisation step and was slower for all three terms.
+The team chose C.
+
+\begin{table}[htbp]
+  \centering
+  \caption[The search statements under \texttt{EXPLAIN}]{The search statements under \texttt{EXPLAIN (ANALYZE, BUFFERS)}
+    (\texttt{raw/before-explain-search.txt}, \texttt{docs/performance.md}).}
+  \label{tab:explain}
+  \small
+  \begin{tabularx}{\textwidth}{@{}X r r c@{}}
+    \toprule
+    Statement & Shared buffers & Execution & Statements per request \\
+    \midrule
+    A. page (before) & 1\,455 & 5.6 ms & 1 of 2 \\
+    B. \code{count(*)} with the same \code{WHERE} (before) & 454 & 4.0 ms & 2 of 2 \\
+    C. page with \cmd{count(*) OVER ()} (after) & 1\,449 & 4.9 ms & 1 \\
+    D. ids once in a materialised CTE, page and count & 1\,455 & 5.3 to 5.8 ms & 1 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{The optimisation: one statement with \texttt{count(*) OVER ()}}
+
+The page statement now returns \cmd{count(*) OVER ()::int AS total} on each row
+(\code{src/modules/village/infrastructure/village-search.sql.ts}). A window aggregate counts
+the matching rows before \code{LIMIT}, and it costs almost nothing, because the page already
+computes every matching row to sort them by relevance. One case still needs the old count: a
+page after the last one returns no row, so no row carries the total. Then, and only when
+\cmd{page > 0}, the separate \code{count(*)} runs, so \code{totalElements} stays correct. An
+empty first page means zero matches. \code{test/village/village-search.int-spec.ts} checks
+the total on the first, a middle and a past-the-end page and counts the statements sent to
+the pool: one, or two past the end.
+
+\subsubsection{Before and after}
+
+\paragraph{Fixing stale data before comparing.} The baseline's write runs had grown the
+database from 10\,069 to 105\,628 claims, so a read run on it would not compare with
+anything. The team therefore measured ``before'' again on the same day, from an empty volume
+and the same seeds, on the code of \code{main} at \code{5492b0c}, and ran ``after'' the same
+way. Re-measuring also removed the drift of the laptop between days: the new ``before'' read
+saturation was 981.1 requests per second against the baseline's 876.1, with the same code.
+
+\paragraph{Read path, default load.} Throughput is set by the think time of 50 users, and the
+p95 was already 12 ms, so the gain is small: overall p95 went from 12.22 to 11.71 ms and p99
+from 17.04 to 14.20 ms. Average search latency did not move (7.83 to 7.81 ms), because one
+4~ms statement costs the same wall time as two 4~ms statements run in parallel when the
+database has idle cores. What changed is the cost: database time per search fell from 8.66 to
+4.49 ms, and the read test's total database time from 100.9 to 53.6 s.
+
+\paragraph{Read path, saturation.} Here the database's cores were the shared resource, and
+halving the work shows (\cref{tab:read-sat,fig:perf}). Throughput rose by 31\%, from 981.1 to
+1\,280.7 requests per second, and p95 fell by 26\%, from 78.53 to 58.40 ms, with no errors
+before or after.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Read-heavy at saturation (\texttt{THINK=0}, 50 virtual users, 1 min hold), before
+    $\rightarrow$ after (\texttt{docs/performance.md}).}
+  \label{tab:read-sat}
+  \small
+  \begin{tabularx}{\textwidth}{@{}l r r r r X@{}}
+    \toprule
+    Group & Requests & Throughput (req/s) & Average (ms) & p95 (ms) & p99 (ms) \\
+    \midrule
+    search     & 49\,357 $\rightarrow$ 63\,944 & 493.5 $\rightarrow$ 639.3 & 25.31 $\rightarrow$ 20.18 & 36.58 $\rightarrow$ 28.91 & 40.06 $\rightarrow$ 32.68 \\
+    profile    & 29\,387 $\rightarrow$ 38\,433 & 293.8 $\rightarrow$ 384.2 & 56.52 $\rightarrow$ 42.25 & 82.33 $\rightarrow$ 61.61 & 87.46 $\rightarrow$ 68.12 \\
+    population & 19\,376 $\rightarrow$ 25\,715 & 193.7 $\rightarrow$ 257.1 & 55.29 $\rightarrow$ 41.43 & 80.97 $\rightarrow$ 60.76 & 86.50 $\rightarrow$ 67.16 \\
+    \textbf{All} & 98\,129 $\rightarrow$ 128\,101 & 981.1 $\rightarrow$ 1\,280.7 & 40.57 $\rightarrow$ 31.07 & 78.53 $\rightarrow$ 58.40 & 85.00 $\rightarrow$ 65.03 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/perf-chart}
+  \caption[Read-heavy saturation before and after the search change]{Read-heavy saturation
+    before (hatched) and after (solid) the search change, from \texttt{docs/performance.md}.
+    Search improved, as expected, but profile and population history improved more,
+    although their SQL did not change: they had been waiting for an API process that shared
+    the laptop's cores with seven busy database cores.}
+  \label{fig:perf}
+\end{figure}
+
+On the database side, the number of search statements per request fell from 2 to 1, pool
+connections per search from 2 to 1, separate \code{count(*)} calls from 49\,357 to 0, and
+database time per search from 8.39 to 4.20 ms. \cmd{docker stats} showed the database
+container fall from about 680\% CPU to about 505\%, and the API container rise from about
+97\% to 105 to 116\%. Search is still almost all of the database time (97.7\%), because it is
+still the only statement that does real work; it now does it once. The API process is at its
+one-core limit, so the single Node process, not the database, is now the bottleneck of the
+read path.
+
+\paragraph{Write path: analysed, not changed.} The write numbers moved within run-to-run noise
+of about 3\%, as they should, since no write code changed: at saturation 1\,128.0
+$\rightarrow$ 1\,141.7 requests per second and p95 39.15 $\rightarrow$ 38.53 ms. The analysis
+explains why the team changed nothing:
+
+\begin{itemize}
+  \item A population claim is about seven short statements in one transaction. The most
+        expensive is \cmd{insert into claim} at 0.11 ms mean. The ten top statements total
+        18.6 s of database time for 102\,687 requests: 0.18 ms per request against an average
+        latency of 29 ms.
+  \item In 1\,485 session samples at saturation, 0 waited on a lock. Two users racing on one
+        draft do not block each other; the version check rejects the loser with 412 (674
+        before and 669 after, 7.1\% of the \code{PATCH} requests).
+  \item 69\% of the samples were \cmd{idle in transaction}: the database was waiting for the
+        API's next statement. 22\% were write-ahead-log writes at commit, the cost of a
+        durable commit.
+\end{itemize}
+
+The options the numbers suggested were rejected in the report: \cmd{synchronous\_commit = off}
+would remove the commit wait but could lose acknowledged writes on a crash, which an archive
+of claims with an audit trail must not do; merging the existence checks into the inserts
+would save two round trips of 0.01 ms each.
+
+\subsubsection{A measured ``no'': the profile cache}
+\label{sec:profile-cache}
+
+Issue \#45 planned a Redis cache of the village profile, and ADR-001 and ADR-002 listed it as
+a follow-up. The measurements did not support it. The profile sends 17 statements, which take
+about 0.5 ms of database time together (0.03 ms each), and its latency comes from waiting for
+the Node process. A cache-aside in Redis would replace 0.5 ms of SQL by a Redis round trip
+plus JSON parsing in the same Node process, and add eviction after every claim change. The
+team closed \#45 without code, and the ADR index records that ADR-006 was not written because
+there was no decision left to record (\code{docs/adr/README.md}). A result that says ``do not
+build this'' saved a cache, an invalidation scheme and the bugs that come with both.
+
+\subsubsection{Limits of the measurement}
+
+\begin{itemize}
+  \item One laptop: k6, the API, PostgreSQL and Redis share 16 logical CPUs, so the saturation
+        figures are lower bounds and the containers compete for cores.
+  \item One run per configuration; run-to-run noise is about 3\%, and a laptop drifts between
+        days.
+  \item Synthetic data: 815 villages and ten thousand claims. With far more names the trigram
+        plans may change; today the planner prefers sequential scans on 815 villages.
+  \item The Grafana dashboard planned in issue \#49 was cut; the k6 summaries and the sample
+        files are the record.
+\end{itemize}
+
+\code{docs/performance.md} lists what the team would do next: run more than one API process,
+add a partial index on \cmd{claim (id)} for preferred \code{VILLAGE_NAME} claims (the plan
+reads 377 buffers of \code{claim} per search), and tune group commit only if a later load shows
+the database as the limit.
+
+\subsection{Testing}
+\label{sec:tests}
+
+\subsubsection{Strategy}
+
+The testing strategy fits in one sentence of \code{docs/engineering-decisions.md}: test
+business rules fast without a framework, and test everything that touches PostgreSQL or Redis
+against the real thing. Four practices follow from it:
+
+\begin{itemize}
+  \item \emph{The database is never mocked.} Constraints, partial unique indexes,
+        transactions, \cmd{FOR UPDATE} and statement counts mean something only against
+        PostgreSQL.
+  \item \emph{Time and ids are injected} (\code{Clock}, \code{IdGenerator}), so lockout,
+        token expiry and ordering are tested by moving a \code{FixedClock} forward instead of
+        waiting.
+  \item \emph{External calls are stubbed at the network} with nock and
+        \code{disableNetConnect()}, so CI needs no internet.
+  \item \emph{Every bug fix comes with a test that fails before the fix} (\code{CONTEXT.md}).
+\end{itemize}
+
+\subsubsection{The test pyramid as it is}
+
+\Cref{tab:pyramid} counts the test files on \code{main} by suite, using the file patterns of
+\code{jest.config.ts}, next to the number of test cases that
+\code{docs/engineering-decisions.md} records for v1.0.0. The web client arrived with v1.1.0, after that count was recorded, so the table gives only its files.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Tests by level. Files counted on \texttt{main}; test cases as recorded for v1.0.0.}
+  \label{tab:pyramid}
+  \small
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X r r@{}}
+    \toprule
+    Level & Where and what it uses & Files & Test cases \\
+    \midrule
+    Unit & \code{*.spec.ts} next to the code (81 under \code{src/}, 1 in the reference module); plain objects and fakes, no framework, no database & 82 & 1\,046 \\
+    Integration & \code{test/**/*.int-spec.ts}; real PostGIS and Redis in Docker through Testcontainers, migrated with the real migrations, connected as \code{qaryati_app} & 24 & 229 \\
+    End to end & \code{test/**/*.e2e-spec.ts}; the whole Nest application over HTTP with Supertest, configured like \code{main.ts} & 23 & 297 \\
+    Load & \code{perf/*.js} (k6): read-heavy, write-heavy, rate-limit check & 3 & 3 scenarios \\
+    Web client & Vitest and Testing Library (\code{web/src}); Playwright against the real API (\code{web/e2e}, local only) & 5 + 2 & not counted \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The pyramid is wide at the bottom, as intended: the domain rules (transitions, four eyes,
+lockout, refresh decisions, population anomaly, group keys) are pure functions with many fast
+unit tests. The integration layer is where the database's own guarantees are proved, for
+example that a fact row of the wrong type is rejected with SQLSTATE \code{23503}, that two
+concurrent prefers produce exactly one winner, and that the API role cannot update an audit
+entry.
+
+\paragraph{Testcontainers.}
+\code{test/support/test-database.ts} starts the same \code{postgis/postgis:16-3.5} image as
+Compose, with the same role init script, and runs every migration, then returns an owner URL
+and an app URL. Code under test connects as \code{qaryati_app}, so the grants are under test
+too. Integration tests start one container per file; end-to-end tests share one per run
+(\code{docs/database.md}, ``Testing against the database'').
+
+\subsubsection{Quality requirements and where they are tested}
+
+\Cref{tab:nfr} lists the non-functional requirements, how the system meets each one, and
+where the behaviour is tested. Test paths are relative to the repository root.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Non-functional requirements, how they are met, and the tests that check them.}
+  \label{tab:nfr}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}
+                                  >{\raggedright\arraybackslash}X
+                                  >{\raggedright\arraybackslash}p{4.4cm}@{}}
+    \toprule
+    Requirement & How the system meets it & Where it is tested \\
+    \midrule
+    Authentication by default
+      & A global guard rejects every route without a valid access token unless the route
+        is marked public.
+      & \code{test/route-access.e2e-spec.ts} \\
+    Session security
+      & RS256 access tokens of 15 minutes; refresh tokens stored as SHA-256 digests,
+        rotated on use, with reuse detection (ADR-004).
+      & \code{test/iam-sessions.e2e-spec.ts}, \code{test/iam-auth.e2e-spec.ts} \\
+    Abuse resistance
+      & Rate limits per IP, per user and per login; account lockout after 10 failures for
+        15 minutes; 1 MB body limit; page size at most 100.
+      & \code{test/security.e2e-spec.ts} \\
+    Least privilege
+      & The API connects as \code{qaryati_app} with DML rights only and a 5 s statement
+        timeout.
+      & \code{test/database-roles.int-spec.ts} \\
+    Auditability
+      & Every write records an audit entry in its own transaction; the API role cannot
+        update or delete entries.
+      & \code{test/audit/drizzle-audit-recorder.int-spec.ts}, \code{test/audit/audit.e2e-spec.ts} \\
+    No lost updates
+      & Optimistic locking with a \code{version} column, \code{ETag} and \code{If-Match};
+        unique indexes decide concurrent preferred claims.
+      & \code{test/optimistic-locking.int-spec.ts}, \code{test/curation/claim-review.int-spec.ts} \\
+    No secrets in logs or the trail
+      & Redaction of credential keys at any depth; an allow-list for audit snapshots.
+      & \code{test/logging-secrets.e2e-spec.ts}, \code{snapshot-policy.spec.ts} \\
+    Performance
+      & k6 thresholds: under 1\% failures, p95 under 500 ms for reads and 800 ms for
+        writes; the profile sends at most 17 statements.
+      & \code{perf/read-heavy.js}, \code{perf/write-heavy.js}, \code{test/profile/profile.int-spec.ts} \\
+    Isolation from the external geocoder
+      & Only the suggestions endpoint calls the provider; search and profile answer 200
+        with the circuit breaker open.
+      & \code{test/geo/geocode-suggestions.e2e-spec.ts} \\
+    Modularity
+      & dependency-cruiser rules and one Drizzle handle per module that sees only its own
+        tables.
+      & CI \code{quality} job, \code{test/database-module.int-spec.ts} \\
+    Contract stability
+      & OpenAPI generated from the code; CI fails when the committed file is stale; every
+        request body has a checked example.
+      & CI \code{openapi:check}, \code{test/openapi-examples.e2e-spec.ts} \\
+    Operability
+      & Liveness and readiness probes, Prometheus metrics on an internal port, JSON logs
+        with a request id, configuration validated at startup.
+      & \code{test/health.e2e-spec.ts}, CI \code{docker} job \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{The user interface}
+\label{sec:ui}
+
+The course brief made the user interface optional, and the team's plan put it in its own
+milestone, ``Internal web client for the team and the demo; not graded''
+(\code{docs/workflow.md}). The team spent its time on the API, the data model, security and
+testing, released the API as v1.0.0, and only then built a web client as v1.1.0 (issues
+\#61 to \#64, merged on 1 December 2026). The interface is deliberately modest, and this
+section is short for the same reason; \cref{sec:web-architecture} describes how it talks to
+the API.
+
+
+
+\code{web/} is a separate npm project: Vite, React~19 and TypeScript in strict mode, with React
+Router, TanStack Query for server state, and Leaflet with OpenStreetMap tiles
+(\code{web/README.md}). Its text is Arabic and the layout is right to left. It talks to the API
+over HTTP only, through a typed client generated from \code{docs/api/openapi.json}; an ESLint
+rule forbids imports from \code{src/}, and \cmd{npm run api:check} fails in CI when the
+generated types are stale. It has five screens (\cref{fig:screens}):
+
+\begin{itemize}
+  \item \emph{Search} (\code{/}): a search box with governorate and settlement filters, the
+        results, and a map with a pin for each village on the current page.
+  \item \emph{Village profile} (\code{/villages/:slug}): every published fact with a line
+        that names its source and its review state, a map of the village and its neighbours,
+        and a population chart with the same numbers in a table under it.
+  \item \emph{Sign-in} (\code{/login}): login and registration; the form states the lockout
+        rule, because a locked account answers exactly like a wrong password.
+  \item \emph{Contribute} (\code{/villages/:slug/contribute}): a form per fact type; for
+        population records the source is marked as required, as the API demands.
+  \item \emph{Editor queue} (\code{/editor}): the review queue and the conflicts, for
+        editors and administrators only.
+\end{itemize}
+
+It has a light and a dark theme, with colours only through the tokens in
+\code{web/src/styles/tokens.css}, a visible focus ring, labelled inputs, keyboard-operable
+tabs and no horizontal scroll at 390 px. Map tiles come from \code{tile.openstreetmap.org}
+with the attribution, loaded only for the visible area, as the tile usage
+policy~\cite{osm-tile-policy} asks.
+
+\begin{figure}[p]
+  \centering
+  \begin{subfigure}[t]{0.49\textwidth}
+    \includegraphics[width=\linewidth]{figures/screens/search-desktop-light.png}
+    \caption{Search: filters, results and the map of the current page.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\textwidth}
+    \includegraphics[width=\linewidth]{figures/screens/village-desktop-light.png}
+    \caption{Village profile: each fact names its source; here a seed source marked
+      ``(illustrative)''.}
+  \end{subfigure}
+
+  \vspace{4mm}
+  \begin{subfigure}[t]{0.49\textwidth}
+    \includegraphics[width=\linewidth]{figures/screens/contribute-desktop-light.png}
+    \caption{Contribute: a population record, with the source marked as required.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\textwidth}
+    \includegraphics[width=\linewidth]{figures/screens/editor-desktop-light.png}
+    \caption{Editor queue on a database that held k6 load-test claims; claims without a
+      source are flagged.}
+  \end{subfigure}
+
+  \vspace{4mm}
+  \begin{subfigure}[t]{0.49\textwidth}
+    \includegraphics[width=\linewidth]{figures/screens/login-desktop-light.png}
+    \caption{Sign-in: the note under the button states the lockout rule.}
+  \end{subfigure}
+  \caption[The web client]{The web client at 1440 px, taken with Playwright against the dev
+    seed (\texttt{web/docs/screenshots/}). The client shows what the API returns: the source
+    line under every fact on the profile comes from the API's provenance fields.}
+  \label{fig:screens}
+\end{figure}
+
+\subsubsection{What it lacks}
+
+The client follows the API as it is, and some gaps follow from that (\code{web/README.md},
+``What the API decides about the screens''): search results show no governorate because
+\cmd{GET /villages} returns none; a contributor cannot follow the review of a pending claim
+because \cmd{GET /claims/\{id\}} is for editors only; and the editor queue shows an author as a
+short id because no endpoint resolves another user's name. There are no screens for
+administrators (accounts, the audit trail). The \code{web} CI job is not a required check yet,
+and the Playwright tests need the Compose stack and run locally only.
+\subsection{What we learned while solving it}
+\label{sec:lessons}
+
+\paragraph{Decide the data-model principles before building shared helpers.}
+The kernel was first built with a soft-delete habit: a \code{deleted_at} column and a
+\code{softDeleteWithVersion} helper. ADR-003 explains the problem: every unique index and query
+then needs \cmd{WHERE deleted\_at IS NULL}, and ``deleted'' competes with the statuses that
+already say why a row is gone. Commit \code{485fb06} (pull request \#89, 31 October 2026)
+removed soft delete and the value \code{CHECK}s from the kernel, the reference module,
+\code{iam} and \code{village}, with migration \code{0004_iam_minimal_db_rules}. It came before
+the fact tables existed (they were merged from 24 November), so no fact table ever carried the
+column, and the cost stayed at one refactoring pull request.
+
+\paragraph{A rule that clients must react to needs its own code.}
+The four-eyes rule was in the data model from the start, as a domain rule in
+\code{Claim.review}. When the review endpoints were built (pull request \#100), the team gave it
+its own error code, \code{SELF_VERIFICATION_FORBIDDEN}, documented it in \code{docs/errors.md}
+in the same change and tested it in the unit and end-to-end suites. Later the
+Postman collection used it as its four-eyes check, and the web client could show a specific
+message for it instead of a generic ``forbidden''.
+
+\paragraph{Fix stale data before comparing.}
+The first comparison after the search change would have been wrong: the baseline's write runs
+had grown the database from 10\,069 to 105\,628 claims. The team measured ``before'' again on
+clean data on the same day, which also exposed the day-to-day drift of the laptop (876.1
+against 981.1 requests per second with the same code). A before/after table is only as good as
+the data both columns ran on.
+
+\paragraph{A measured ``no'' is a result.}
+The profile cache of issue \#45 was in two ADRs as a planned follow-up. The measurement showed
+0.5 ms of database time to save, so the team closed it without code, and recorded why
+(\cref{sec:performance}).
+
+\paragraph{Allow-lists fail safe.}
+The account's \code{snapshot()} returned the email when registration was first built. The audit
+module's allow-list kept only the role and the status, so the email never reached the trail;
+and because an unknown entity type throws, a new entity cannot leak fields by being forgotten
+(\cref{sec:audit-trail}).
+
+\paragraph{Type packages follow the runtime.}
+Dependabot raised \code{@types/node} from 24 to 25 (pull request \#74). TypeScript then accepted
+calls to APIs that exist only in Node 25, so code would compile and fail at run time on Node 24.
+Pull request \#75 reverted it, and the core packages' majors are now held back for a planned
+upgrade with its own issue (\code{docs/ci.md}).
+

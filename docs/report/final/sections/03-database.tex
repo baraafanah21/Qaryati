@@ -1,0 +1,368 @@
+\section{Database and schema}
+\label{sec:database}
+
+\subsection{PostgreSQL 16 and three extensions}
+
+The database is PostgreSQL~16, run from the \code{postgis/postgis:16-3.5} image in Compose,
+in the tests (Testcontainers) and in CI. The baseline migration
+\code{migrations/0000_baseline.sql} enables three extensions (\code{docs/database.md}):
+
+\begin{itemize}
+  \item \code{postgis} for \cmd{geography(Point,4326)} locations: distances in metres on the
+        sphere with \code{ST_DWithin} and the \code{<->} operator, backed by GiST indexes;
+  \item \code{pg_trgm} for typo-tolerant search over Arabic and English names with GIN
+        trigram indexes;
+  \item \code{citext} for case-insensitive unique emails, so the database rejects
+        \code{Ali@x.ps} next to \code{ali@x.ps} without a \code{lower()} anywhere.
+\end{itemize}
+
+The migrated schema has 21 tables. To check this section against the migrations rather
+than the documents, the team built an empty database from the same image, applied the 26
+files \code{0000} to \code{0025} in order, and read \code{information_schema} and
+\code{pg_constraint}: 21 base tables (PostGIS's \code{spatial_ref_sys} left out), 26 foreign
+keys and 15 \code{CHECK} constraints, which matches \code{docs/erd.md}.
+Each module declares its tables in its own
+\code{src/modules/<module>/infrastructure/persistence/schema.ts}, and \code{drizzle.config.ts}
+collects them with one glob, so a new table needs no change to a shared file. Drizzle runs
+with \code{snake_case} casing: a property declared as \code{displayName} becomes the column
+\code{display_name}.
+
+\subsection{Every table, by module}
+\label{sec:schema}
+
+\Cref{fig:erd-overview} shows all 21 tables and every foreign key. \Cref{tab:schema} gives
+each table with its purpose, its main columns, its keys with the \cmd{ON DELETE} rule of
+each foreign key, and the indexes beyond the primary key. Two conventions keep the table
+short. Every table a client can change also has \code{version}, \code{created_at} and
+\code{updated_at} (\cref{sec:occ}); and the 13 fact tables share one key pattern, written
+once as ``fact key'': primary key \code{claim_id}, a constant \code{claim_type} column with
+\cmd{CHECK (claim\_type = 'POPULATION')} (or its own type), and the composite foreign key
+\cmd{(claim\_id, claim\_type)} $\rightarrow$ \cmd{claim (id, claim\_type)}
+\cmd{ON DELETE CASCADE}. Every other foreign key is \cmd{ON DELETE RESTRICT}, and every
+foreign key column has an index.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/erd-overview}}
+  \caption[Overview of all 21 tables and their foreign keys]{Overview of all 21 tables and
+    their foreign keys, grouped by the module that owns them (from \texttt{pg\_constraint}
+    of a database built from the migrations). Blue arrows are \texttt{ON DELETE RESTRICT}
+    and carry the referencing column. Each thick green arrow stands for the
+    \texttt{(claim\_id, claim\_type)} keys of one group of fact tables, all
+    \texttt{ON DELETE CASCADE}. \texttt{audit\_entry} (dashed) has no foreign key on
+    purpose. \Cref{fig:claim-erd} shows the claim core column by column.}
+  \label{fig:erd-overview}
+\end{figure}
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.6cm}
+                   >{\raggedright\arraybackslash}p{4.5cm}
+                   >{\raggedright\arraybackslash}p{4.2cm}
+                   >{\raggedright\arraybackslash}p{3.3cm}@{}}
+  \caption{Every table of the migrated database: purpose, main columns, keys and indexes
+    (checked against \texttt{migrations/} and \texttt{pg\_constraint}).}
+  \label{tab:schema}\\
+  \toprule
+  Table & Purpose; main columns & Keys and foreign keys & Indexes besides the primary key \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Table & Purpose; main columns & Keys and foreign keys & Indexes besides the primary key \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \multicolumn{4}{@{}l}{\textbf{iam}: accounts and sessions} \\
+  \code{user_account} & one account: \code{email} (citext), \code{password_hash}, \code{role}, \code{status}, \code{failed_login_count}, \code{locked_until}
+    & PK \code{id}; unique \code{email} & unique \code{email} \\
+  \code{refresh_token} & one refresh token, stored as a SHA-256 digest: \code{token_hash}, \code{family_id}, \code{expires_at}, \code{revoked_at}
+    & PK \code{id}; unique \code{token_hash}; \code{user_id} $\rightarrow$ \code{user_account}; \code{replaced_by_id} $\rightarrow$ \code{refresh_token} & \code{family_id}, \code{user_id}, \code{replaced_by_id} \\
+  \multicolumn{4}{@{}l}{\textbf{curation}: sources and the claims that cite them} \\
+  \code{source} & a book, census, dataset, archive, oral history, website or external API: \code{source_type}, \code{title}, \code{author}, \code{publisher}, \code{published_year}, \code{url}, \code{isbn}, \code{reliability} (1 to 5)
+    & PK \code{id}; unique \code{url}, unique \code{isbn}; \code{created_by} $\rightarrow$ \code{user_account} & GIN trigram on \code{title}; \code{source_type}; \code{created_by} \\
+  \code{claim} & provenance and review of every fact: \code{claim_type}, \code{village_id}, \code{group_key}, \code{value_hash}, \code{source_id}, \code{source_locator}, \code{status}, \code{is_preferred}, \code{supersedes_id}, \code{created_by}, \code{reviewed_by}, \code{reviewed_at}, \code{review_note}
+    & PK \code{id}; unique \cmd{(id, claim\_type)}; \code{village_id} $\rightarrow$ \code{village}; \code{source_id} $\rightarrow$ \code{source}; \code{supersedes_id} $\rightarrow$ \code{claim}; \code{created_by}, \code{reviewed_by} $\rightarrow$ \code{user_account}; two \code{CHECK}s (\cref{lst:checks})
+    & \code{claim_one_preferred}, \code{claim_no_duplicate} (both unique, partial); \code{claim_review_queue}, \code{claim_village_published} (partial); \code{claim_group}; one per foreign key \\
+  \multicolumn{4}{@{}l}{\textbf{audit}: the change history} \\
+  \code{audit_entry} & one row per audited write: \code{action}, \code{entity_type}, \code{entity_id}, \code{village_id}, \code{actor_id}, \code{request_id}, \code{occurred_at}, \code{before} and \code{after} (jsonb)
+    & PK \code{id}; no foreign key, on purpose (\cref{sec:audit-table}) & four keyset indexes ending in \cmd{occurred\_at DESC, id DESC}: overall, by village, by entity, by actor \\
+  \multicolumn{4}{@{}l}{\textbf{village}: identity, reference units and six kinds of fact} \\
+  \code{village} & identity, not facts: \code{slug}, \code{settlement_status}, \code{publication_status}, and three projections of preferred claims: \code{display_name_ar}, \code{display_name_en}, \code{location}
+    & PK \code{id}; unique \code{slug}; \code{created_by} $\rightarrow$ \code{user_account} & GIN trigram on both display names; GiST on \code{location}; three on \code{publication_status} with \code{created_at} or a name; \code{created_by} \\
+  \code{admin_unit} & reference data, not claims: governorates and other units, \code{code}, \code{parent_id}, \code{unit_type}, \code{era}, \code{name_ar}, \code{name_en}; 16 current governorates seeded by \code{0013}
+    & PK \code{id}; unique \code{code}; \code{parent_id} $\rightarrow$ \code{admin_unit} & \code{parent_id}; \cmd{(unit\_type, era)} \\
+  \code{village_name} & a name: \code{name}, \code{name_normalized}, \code{lang}, \code{name_type}, period years & fact key & GIN trigram on \code{name_normalized} \\
+  \code{name_origin} & where the name comes from: \code{meaning}, \code{origin_language}, \code{explanation} & fact key & none \\
+  \code{village_affiliation} & administrative affiliation in an era: \code{admin_unit_id}, \code{valid_from}, \code{valid_to} & fact key; \code{admin_unit_id} $\rightarrow$ \code{admin_unit} & \code{admin_unit_id} \\
+  \code{village_location} & a point: \code{point} (geography), \code{precision}, \code{description} & fact key & none (search uses the projection on \code{village}) \\
+  \code{village_measure} & elevation or area: \code{kind}, \code{value} & fact key & none \\
+  \code{village_relation} & a relation to another village: \code{related_village_id}, \code{relation_type} & fact key; \code{related_village_id} $\rightarrow$ \code{village} & \code{related_village_id} \\
+  \multicolumn{4}{@{}l}{\textbf{population}} \\
+  \code{population_record} & a count: \code{population}, \code{reference_year}, \code{count_type} & fact key & none \\
+  \multicolumn{4}{@{}l}{\textbf{heritage}} \\
+  \code{history_overview} & a summary of the village's history & fact key & none \\
+  \code{historical_event} & \code{title}, \code{description}, \code{start_date}, \code{end_date}, \code{date_precision} & fact key & none \\
+  \code{landmark} & \code{name}, \code{landmark_type}, \code{description}, \code{location}, \code{era} & fact key & GiST on \code{location} \\
+  \code{cultural_item} & \code{category}, \code{name}, \code{description} & fact key & none \\
+  \multicolumn{4}{@{}l}{\textbf{economy}} \\
+  \code{product} & reference data: \code{code}, \code{category}, \code{name_ar}, \code{name_en}; 15 products seeded by \code{0023}
+    & PK \code{id}; unique \code{code} & \code{category} \\
+  \code{village_product} & a product of a village: \code{product_id}, \code{significance} & fact key; \code{product_id} $\rightarrow$ \code{product} & \code{product_id} \\
+  \code{facility} & \code{facility_type}, \code{name}, \code{location}, \code{established_year} & fact key & GiST on \code{location} \\
+\end{longtable}
+}
+
+\subsection{The claims model in the schema}
+\label{sec:claims-schema}
+
+A \emph{claim} is a value, from a source, reviewed by someone. ADR-003
+(\code{docs/adr/0003-claims-data-model.md}, accepted on 31 October 2026) records the model,
+and \code{docs/data-model.md} describes it column by column. One table, \code{claim} (owned
+by \code{curation}), holds what every fact has in common: the village, the question the
+claim answers, the source, the review state, the author and the reviewer. A small
+\textbf{fact table} holds only the typed value: a population number, a name, a point on the
+map. There are 13 kinds of fact, owned by four modules (\cref{tab:claim-types}), so there
+are 13 fact tables, and each fact row belongs to exactly one claim. This is class-table
+inheritance: provenance and review live in one place instead of in 13 copies.
+\Cref{sec:claims} shows how the model is used; this section shows how the schema holds it.
+
+\begin{table}[htbp]
+  \centering
+  \caption{The 13 claim types, their fact tables and the question each claim answers
+    (\texttt{docs/data-model.md}). \texttt{v} is the village id.}
+  \label{tab:claim-types}
+  \small
+  \begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X l@{}}
+    \toprule
+    Claim type & Fact table & Question (\code{group_key}) & Owner \\
+    \midrule
+    \code{VILLAGE_NAME}     & \code{village_name}        & \code{name|v|lang|current}, or \code{name|v|lang|type|normalized} & village \\
+    \code{NAME_ORIGIN}      & \code{name_origin}         & \code{origin|v}                      & village \\
+    \code{AFFILIATION}      & \code{village_affiliation} & \code{affiliation|v|unit_type|era}   & village \\
+    \code{LOCATION}         & \code{village_location}    & \code{location|v}                    & village \\
+    \code{MEASURE}          & \code{village_measure}     & \code{measure|v|kind}                & village \\
+    \code{RELATION}         & \code{village_relation}    & \code{relation|v|related|type}       & village \\
+    \code{POPULATION}       & \code{population_record}   & \code{population|v|year|count_type}  & population \\
+    \code{HISTORY_OVERVIEW} & \code{history_overview}    & \code{history|v}                     & heritage \\
+    \code{HISTORICAL_EVENT} & \code{historical_event}    & \cmd{event|v|normalized title}      & heritage \\
+    \code{LANDMARK}         & \code{landmark}            & \cmd{landmark|v|normalized name}    & heritage \\
+    \code{CULTURAL_ITEM}    & \code{cultural_item}       & \cmd{culture|v|category|normalized name} & heritage \\
+    \code{VILLAGE_PRODUCT}  & \code{village_product}     & \code{product|v|product_id}          & economy \\
+    \code{FACILITY}         & \code{facility}            & \cmd{facility|v|type|normalized name} & economy \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Group key.}
+Each claim answers a \textbf{question}, identified by its \code{group_key}, for example
+``the population of village $v$ in 1945, census'' (\code{population|v|1945|CENSUS}). Many
+claims may answer one question, because sources disagree. Each owning module builds the key
+with one pure, unit-tested function in its \code{domain} folder, and the key always starts
+with the type prefix and the village id.
+
+\paragraph{Value hash.}
+\code{value_hash} is the SHA-256 digest of a canonical form of the value. Names pass
+through \code{normalizeName} first, numbers are written as plain digits and points are
+rounded to five decimals. Two claims of one question with the same hash agree; two with
+different hashes conflict. Conflicts are therefore one \cmd{GROUP BY group\_key} query
+(\cref{lst:conflicts}), not a stored flag.
+
+\paragraph{Preferred claim.}
+A question has at most one \textbf{preferred} claim, and the preferred claims are what the
+public sees. The database guarantees the ``at most one'' with the partial unique index
+\code{claim_one_preferred} on \cmd{(group\_key) WHERE is\_preferred}, so two editors
+preferring different claims at the same moment cannot both win.
+
+\paragraph{The claim core.}
+
+\Cref{fig:claim-erd} shows the tables around \code{claim}, with their keys and the
+\cmd{ON DELETE} rule of each foreign key. Two details matter. First, each fact table has
+\code{claim_id} as its primary key and a constant \code{claim_type} column with
+\cmd{CHECK (claim\_type = 'POPULATION')} (or its own type), and its foreign key is the pair
+\cmd{(claim\_id, claim\_type)} referencing \cmd{claim (id, claim\_type)}. A population row
+therefore cannot be attached to a name claim. Second, \code{audit_entry} has no foreign
+keys on purpose: the trail must outlive the rows it describes (\cref{sec:audit-table}).
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/claim-erd}
+  \caption[Entity-relationship diagram of the claim core]{Entity-relationship diagram of
+    the claim core (\texttt{docs/erd.md}). Arrows point from the referencing column to the
+    referenced table. Every foreign key is \texttt{ON DELETE RESTRICT} except fact row to
+    claim, which is \texttt{CASCADE}: a hard-deleted claim takes its value with it, and
+    nothing else is ever deleted by a cascade. \texttt{audit\_entry} stands apart, with no
+    foreign key at all.}
+  \label{fig:claim-erd}
+\end{figure}
+
+\subsection{Minimal business logic in the database}
+
+The rule for the whole project is that the database guards the shape and integrity of the
+data and the domain code owns the business rules, so that changing a rule never needs a
+migration (\code{docs/data-model.md}, \code{docs/database.md}). The database enforces only:
+
+\begin{enumerate}
+  \item primary keys, foreign keys with an explicit \cmd{ON DELETE}, and \cmd{NOT NULL} on
+        columns that must always exist;
+  \item uniqueness that the code cannot guarantee under concurrency: the village slug, the
+        administrative unit code, the email, one preferred claim per question
+        (\code{claim_one_preferred}), and no duplicate claim from one source
+        (\code{claim_no_duplicate});
+  \item the composite foreign key that ties a fact row to a claim of its own type, with the
+        constant \cmd{CHECK (claim\_type = '...')} on each fact table;
+  \item two rules that never change, as \code{CHECK}s on \code{claim}: a preferred claim is
+        verified, and a verified claim has a source.
+\end{enumerate}
+
+Everything else is plain TypeScript in \code{domain}: allowed values (statuses, types,
+languages), ranges (years, elevation, area), text lengths and formats, conditional rules and
+the whole review workflow. Columns that hold one of a set of values are plain \code{text};
+their allowed values are \cmd{as const} arrays exported by the owning module, so the API
+schemas and the documentation read the same list. Adding a value is a code change, not a
+migration. Migration \code{0004_iam_minimal_db_rules} removed five value \code{CHECK}s and a
+deletion-timestamp column from \code{user_account} when the team adopted this rule
+(\cref{sec:lessons}).
+
+The two core rules are short enough to show in full (\cref{lst:checks}). The second
+partial unique index uses \cmd{NULLS NOT DISTINCT}, so two claims without a source and with
+the same value are also duplicates.
+
+\begin{lstlisting}[language=SQL, caption={The rules the database keeps for \texttt{claim} (\texttt{docs/data-model.md}).}, label={lst:checks}]
+CHECK (NOT is_preferred OR status = 'VERIFIED')        -- only a verified claim is published
+CHECK (status <> 'VERIFIED' OR source_id IS NOT NULL)  -- nothing is verified without a source
+
+CREATE UNIQUE INDEX claim_one_preferred ON claim (group_key) WHERE is_preferred;
+CREATE UNIQUE INDEX claim_no_duplicate ON claim (group_key, value_hash, source_id)
+  NULLS NOT DISTINCT WHERE status <> 'WITHDRAWN';
+\end{lstlisting}
+
+\paragraph{Cross-module foreign keys.}
+A module never imports another module's Drizzle tables, so a foreign key that crosses a
+module boundary cannot be declared in \code{schema.ts}. It is raw SQL in a custom migration
+of the module that owns the referencing column, for example
+\code{0009_claim_cross_module_fks.sql} for \code{claim.village_id} and
+\code{0018_population_claim_fks} for the population fact table. Every one of them is
+\cmd{ON DELETE RESTRICT} except fact row to claim, which is \code{CASCADE}
+(\code{docs/database.md}, ``Cross-module foreign keys'').
+
+\paragraph{No soft delete.}
+No table has a \code{deleted_at} column. A row leaves public reads through a status
+(\code{ARCHIVED}, \code{DISABLED}, \code{WITHDRAWN}, \code{REJECTED}), and an administrator's
+removal of spam or personal data is an audited hard delete.
+
+\subsection{Indexes that matter}
+
+Every foreign key has an index, and every other index exists for a known query
+(\code{docs/erd.md}, ``Indexing strategy''). \Cref{tab:indexes} lists the ones that carry
+the main reads.
+
+\begin{table}[htbp]
+  \centering
+  \caption{The indexes behind the main queries (\texttt{docs/erd.md}).}
+  \label{tab:indexes}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{6.4cm} >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Index & Query it serves \\
+    \midrule
+    GIN \code{gin_trgm_ops} on \code{village.display_name_ar}, \code{display_name_en} and
+      \code{village_name.name_normalized}
+      & \cmd{GET /villages?q=}: typo-tolerant search over Arabic, English and alternative names \\
+    GiST \code{village_location_gist}
+      & \cmd{GET /villages/\{id\}/nearby}: \code{ST_DWithin} filter and \code{<->} nearest-first order \\
+    \code{claim_village_published}, partial on \code{is_preferred}
+      & public fact lists, the profile and completeness \\
+    \code{claim_review_queue}, partial on \code{UNVERIFIED} and \code{DISPUTED}
+      & the editors' review queue, oldest first \\
+    \code{claim_group}
+      & the conflict list; ``does this question have a preferred claim'' \\
+    four \code{audit_entry} indexes ending in \cmd{occurred\_at DESC, id DESC}
+      & keyset pages of the village change log and the admin audit list \\
+    \code{refresh_token_token_hash_key} (unique), \code{_family_id_idx}
+      & refresh by digest; revoking a family \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The search query matches names with a \code{UNION} of three trigram matches rather than an
+\code{OR}, so each branch can use its own index; \code{test/village/village-search.int-spec.ts}
+checks all three plans with \code{EXPLAIN}. \Cref{sec:performance} shows what this query
+cost under load.
+
+\subsection{Roles and least privilege}
+
+Two database roles keep the running API at the rights it needs. The owner role creates
+extensions, tables and indexes and is used only by migrations. The API connects as
+\code{qaryati_app}, created by \code{docker/postgres/init/20-create-app-role.sh} with
+\code{SELECT}, \code{INSERT}, \code{UPDATE} and \code{DELETE} on tables and nothing else; it
+cannot create, alter, drop or truncate anything (SQLSTATE \code{42501}, checked by
+\code{test/database-roles.int-spec.ts}). Migration \code{0025_app_role_statement_timeout}
+sets \cmd{statement\_timeout = '5s'} on \code{qaryati_app}, so a runaway query is cancelled
+and the API answers 503 instead of holding a pooled connection and its locks. The API never
+receives the owner's connection URL.
+
+\subsection{Optimistic concurrency}
+\label{sec:occ}
+
+Every table a client can change spreads the kernel's \code{versionColumns()}:
+\code{version}, \code{created_at} and \code{updated_at}. A repository writes with
+\code{updateWithVersion} (\code{src/platform/database/versioning.ts}), which runs
+\cmd{UPDATE ... WHERE id = \$1 AND version = \$2 RETURNING *} and sets
+\cmd{version = version + 1}. Zero rows means the resource is gone (404) or someone changed
+it (412). The version reaches the client as an \code{ETag}, and every \code{PATCH},
+\code{DELETE} and review action must send it back in \code{If-Match}; without it the answer
+is 428 (\cref{sec:api}). No lock is held between requests, and no update is lost. Under the
+write load test, the 40 virtual users raced on shared draft villages, and the optimistic
+check rejected each losing write with 412 instead of making it wait (\cref{sec:performance}).
+
+\subsection{The append-only audit table}
+\label{sec:audit-table}
+
+\code{audit_entry} has one row per audited write: action, entity type and id, village,
+actor, request id, time, and allow-listed \code{before} and \code{after} snapshots in
+\code{jsonb}. Three choices make it trustworthy:
+
+\begin{itemize}
+  \item \emph{Append-only for the API.} The default privileges give \code{qaryati_app}
+        full DML on every new table, so migration
+        \code{0011_audit_entry_append_only.sql} takes it back (\cref{lst:revoke}).
+        \code{test/audit/drizzle-audit-recorder.int-spec.ts} checks that \code{UPDATE},
+        \code{DELETE} and \code{TRUNCATE} fail with \code{42501}.
+  \item \emph{No foreign keys, on purpose.} The trail must outlive the rows it describes.
+        A foreign key would either block an administrator's hard delete (\code{RESTRICT}) or
+        erase the history with it (\code{CASCADE}). This is the one exception to ``every
+        reference is a foreign key'', and \code{docs/database.md} records it so nobody adds
+        one later.
+  \item \emph{Same transaction as the change.} \code{DrizzleAuditRecorder} writes through
+        the audit module's handle inside the caller's transaction and throws when called
+        outside one. A failed audit insert rolls the change back; a rolled-back change leaves
+        no entry.
+\end{itemize}
+
+\begin{lstlisting}[language=SQL, caption={\texttt{migrations/0011\_audit\_entry\_append\_only.sql}, line 5.}, label={lst:revoke}, numbers=none]
+REVOKE UPDATE, DELETE, TRUNCATE ON TABLE "audit_entry" FROM qaryati_app;
+\end{lstlisting}
+
+\subsection{Migrations and drift checks}
+
+Drizzle-kit generates each migration from the \code{schema.ts} files; the author reads the
+SQL, and it is reviewed like code. Hand-written SQL (cross-module foreign keys, grants, data
+fixes) goes in a custom migration. A migration already on \code{main} is never edited. Two
+data migrations seed reference data with fixed UUIDv7 ids and
+\cmd{ON CONFLICT DO NOTHING}: the 16 current governorates (\code{0013}) and 15 products
+(\code{0023}). In Compose a one-shot \code{migrate} service applies pending migrations as the
+owner role, in one transaction, before the API starts. CI runs two checks on them
+(\cref{sec:testing}): \cmd{drizzle-kit check} for a consistent history, and a drift check
+that fails if a \code{schema.ts} change was committed without its migration.
+
+The two checks catch different mistakes (\code{docs/ci.md}). \cmd{npm run db:check}
+(\cmd{drizzle-kit check}) catches an inconsistent history, for example two branches that
+both generated migration \code{0003}; the rule in \code{CONTEXT.md} is then to rebase,
+delete one's own migration and generate it again. \cmd{npm run db:drift}
+(\code{scripts/check-schema-drift.sh}) runs \cmd{drizzle-kit generate} and fails if that
+writes anything into \code{migrations/}, which means a \code{schema.ts} change was committed
+without its migration. Custom migrations do not trip it, because their hand-written SQL is
+not part of the schema diff. If drizzle-kit has a question, such as ``was this column
+renamed?'', the script fails instead of waiting for an answer. The 26 files on \code{main}
+apply cleanly in order to an empty PostGIS database, which is how the schema in
+\cref{tab:schema} was checked.

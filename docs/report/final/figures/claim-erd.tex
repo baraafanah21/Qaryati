@@ -1,0 +1,104 @@
+% ERD of the claim core (docs/erd.md, docs/data-model.md, docs/database.md).
+% Solid arrows: ON DELETE RESTRICT. Dashed arrows: ON DELETE CASCADE.
+\begin{tikzpicture}[
+    entity/.style={rectangle split, rectangle split parts=2, draw=#1, thick,
+                   rectangle split part fill={#1!22, #1!6},
+                   rectangle split part align={center, left},
+                   font=\small, inner sep=3pt, text width=3.5cm, rounded corners=1pt},
+    entity/.default=cBlue,
+    fk/.style={->, thick, draw=black!75},
+    cascade/.style={->, thick, dashed, draw=cBlue!80!black},
+    rule/.style={font=\small, fill=white, inner sep=1pt},
+  ]
+  \node[entity, text width=4.6cm] (claim) at (0,0) {%
+    \textbf{claim} \nodepart{two}
+    \texttt{id} PK\\
+    \texttt{claim\_type}\\
+    UK (\texttt{id}, \texttt{claim\_type})\\
+    \texttt{village\_id} FK\\
+    \texttt{group\_key}, \texttt{value\_hash}\\
+    \texttt{source\_id} FK, null\\
+    \texttt{status}, \texttt{is\_preferred}\\
+    \texttt{supersedes\_id} FK, null\\
+    \texttt{created\_by} FK\\
+    \texttt{reviewed\_by} FK, null\\
+    \texttt{version}};
+
+  \node[entity=cGrey] (village) at (-5.6,4.9) {%
+    \textbf{village} \nodepart{two}
+    \texttt{id} PK\\
+    \texttt{slug} UK\\
+    \texttt{publication\_status}\\
+    \texttt{display\_name\_ar}\\
+    \texttt{location}\\
+    \texttt{created\_by} FK};
+
+  \node[entity=cPurple] (user) at (5.6,4.9) {%
+    \textbf{user\_account} \nodepart{two}
+    \texttt{id} PK\\
+    \texttt{email} UK (citext)\\
+    \texttt{role}, \texttt{status}\\
+    \texttt{version}};
+
+  \node[entity=cGrey] (source) at (-5.6,-1.9) {%
+    \textbf{source} \nodepart{two}
+    \texttt{id} PK\\
+    \texttt{source\_type}, \texttt{title}\\
+    \texttt{url} UK, \texttt{isbn} UK\\
+    \texttt{reliability} (1 to 5)\\
+    \texttt{created\_by} FK};
+
+  \node[entity=cGrey, dashed] (audit) at (5.6,-2.4) {%
+    \textbf{audit\_entry} \nodepart{two}
+    \texttt{id} PK\\
+    \texttt{action}, \texttt{entity\_type}\\
+    \texttt{entity\_id}\\
+    \texttt{village\_id}, \texttt{actor\_id}\\
+    (no foreign keys)\\
+    \texttt{before}, \texttt{after} (jsonb)};
+
+  % fact tables
+  \node[entity, text width=3.7cm] (pop) at (-4.5,-6.2) {%
+    \textbf{population\_record} \nodepart{two}
+    \texttt{claim\_id} PK, FK\\
+    \texttt{claim\_type} (constant)\\
+    \texttt{population}\\
+    \texttt{reference\_year}};
+  \node[entity, text width=3.7cm] (name) at (0,-6.2) {%
+    \textbf{village\_name} \nodepart{two}
+    \texttt{claim\_id} PK, FK\\
+    \texttt{claim\_type} (constant)\\
+    \texttt{name}, \texttt{lang}\\
+    \texttt{name\_type}};
+  \node[entity, text width=3.7cm] (land) at (4.5,-6.2) {%
+    \textbf{landmark} \nodepart{two}
+    \texttt{claim\_id} PK, FK\\
+    \texttt{claim\_type} (constant)\\
+    \texttt{name}, \texttt{landmark\_type}\\
+    \texttt{location}};
+  \node[note, below=2mm of name, align=center] (more)
+    {and ten more fact tables with the same pattern (13 in all)};
+
+  % claim -> referenced tables (RESTRICT)
+  \draw[fk] ($(claim.north)+(-1.0,0)$) -- node[rule, sloped, above] {\texttt{village\_id}} (village.east);
+  \draw[fk] ($(claim.north)+(1.0,0)$) -- node[rule, above left, pos=0.5, align=right] {\texttt{created\_by},\\\texttt{reviewed\_by}} (user.west);
+  \draw[fk] (claim.west) -| node[rule, pos=0.3, above] {\texttt{source\_id}} (source.north);
+  \draw[fk] ($(claim.east)+(0,1.4)$) .. controls +(1.5,0) and +(1.5,0)
+        .. node[rule, right] {\texttt{supersedes\_id}} ($(claim.east)+(0,0.3)$);
+
+  % village and source -> user_account (RESTRICT), routed over the top
+  \draw[fk] (village.north) -- ++(0,0.45) -| node[rule, pos=0.3, above] {\texttt{village.created\_by}} (user.north);
+  \draw[fk] (source.west) -- ++(-0.45,0) |- ($(village.north)+(0,1.25)$)
+        -| node[rule, pos=0.3, above] {\texttt{source.created\_by}} ($(user.north east)+(-0.4,0)$);
+
+  % fact tables -> claim (CASCADE, composite key)
+  \draw[cascade] (pop.north)  -- node[rule, sloped, above, pos=0.62] {\texttt{(claim\_id, claim\_type)}} ($(claim.south)+(-1.3,0)$);
+  \draw[cascade] (name.north) -- (claim.south);
+  \draw[cascade] (land.north) -- ($(claim.south)+(1.3,0)$);
+
+  % legend
+  \node[note, anchor=north, align=left] at ($(more.south)+(0,-0.25)$)
+    {solid arrow: foreign key, \texttt{ON DELETE RESTRICT}\\
+     dashed arrow: composite foreign key, \texttt{ON DELETE CASCADE}\\
+     PK primary key, FK foreign key, UK unique; dashed box: a table with no foreign keys};
+\end{tikzpicture}

@@ -1,0 +1,16 @@
+# LaTeX build artefacts
+*.aux
+*.log
+*.out
+*.toc
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.bbl
+*.blg
+*.lof
+*.lot
+*.tdo
+# PDFs built from the sources; the published copies sit one level up
+final/main.pdf
+progress/main.pdf

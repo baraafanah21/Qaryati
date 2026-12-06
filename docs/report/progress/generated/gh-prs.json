@@ -1,0 +1,1177 @@
+[
+  {
+    "closedAt": null,
+    "closingIssuesReferences": [],
+    "headRefName": "dependabot/npm_and_yarn/npm-minor-and-patch-d20f8d91db",
+    "mergedAt": null,
+    "number": 121,
+    "state": "OPEN",
+    "title": "chore(deps): bump the npm-minor-and-patch group with 30 updates"
+  },
+  {
+    "closedAt": null,
+    "closingIssuesReferences": [],
+    "headRefName": "dependabot/github_actions/actions-minor-and-patch-321546ba53",
+    "mergedAt": null,
+    "number": 120,
+    "state": "OPEN",
+    "title": "ci(deps): bump actions/setup-node from 7.1.0 to 7.2.0 in the actions-minor-and-patch group"
+  },
+  {
+    "closedAt": "2026-12-01T00:53:33Z",
+    "closingIssuesReferences": [],
+    "headRefName": "feat/seed-regional-villages",
+    "mergedAt": "2026-12-01T00:53:32Z",
+    "number": 119,
+    "state": "MERGED",
+    "title": "feat(platform): add sourced villages of Qalqilya and Nablus, Tammun and Jaba'"
+  },
+  {
+    "closedAt": "2026-11-30T22:16:20Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfoKfg",
+        "number": 61,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/61"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfoMEA",
+        "number": 62,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/62"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfoNmQ",
+        "number": 63,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/63"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfoPUA",
+        "number": 64,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/64"
+      }
+    ],
+    "headRefName": "feat/61-64-web-client",
+    "mergedAt": "2026-11-30T22:16:20Z",
+    "number": 118,
+    "state": "MERGED",
+    "title": "feat(web): add the web client (v1.1.0)"
+  },
+  {
+    "closedAt": "2026-11-30T20:54:46Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfoFuA",
+        "number": 58,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/58"
+      }
+    ],
+    "headRefName": "docs/58-apidog-and-release-prep",
+    "mergedAt": "2026-11-30T20:54:46Z",
+    "number": 117,
+    "state": "MERGED",
+    "title": "docs(api): add the Postman collection, finish the Apidog docs, prepare 1.0.0"
+  },
+  {
+    "closedAt": "2026-11-29T21:56:01Z",
+    "closingIssuesReferences": [],
+    "headRefName": "fix/ci-main",
+    "mergedAt": "2026-11-29T21:56:01Z",
+    "number": 116,
+    "state": "MERGED",
+    "title": "test(platform): give the dev seed e2e test a timeout that fits CI"
+  },
+  {
+    "closedAt": "2026-11-29T21:26:58Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnUSw",
+        "number": 29,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/29"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnxXQ",
+        "number": 46,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/46"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfn7Zg",
+        "number": 52,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/52"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfn-_A",
+        "number": 54,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/54"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfoAoA",
+        "number": 55,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/55"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfoCWQ",
+        "number": 56,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/56"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfoEDA",
+        "number": 57,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/57"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfoHPw",
+        "number": 59,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/59"
+      }
+    ],
+    "headRefName": "docs/final",
+    "mergedAt": "2026-11-29T21:26:58Z",
+    "number": 115,
+    "state": "MERGED",
+    "title": "docs(platform): add final documentation, security review and request examples"
+  },
+  {
+    "closedAt": "2026-11-29T20:05:33Z",
+    "closingIssuesReferences": [],
+    "headRefName": "dependabot/npm_and_yarn/npm-minor-and-patch-f3d0760570",
+    "mergedAt": null,
+    "number": 114,
+    "state": "CLOSED",
+    "title": "chore(deps): bump the npm-minor-and-patch group with 23 updates"
+  },
+  {
+    "closedAt": "2026-11-29T20:05:58Z",
+    "closingIssuesReferences": [],
+    "headRefName": "dependabot/docker_compose/compose-minor-and-patch-26f3d44a73",
+    "mergedAt": null,
+    "number": 113,
+    "state": "CLOSED",
+    "title": "chore(deps): bump postgis/postgis from 16-3.5 to 16-3.7 in the compose-minor-and-patch group"
+  },
+  {
+    "closedAt": "2026-11-25T17:01:29Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfn4IQ",
+        "number": 50,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/50"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfn5wA",
+        "number": 51,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/51"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfn9FQ",
+        "number": 53,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/53"
+      }
+    ],
+    "headRefName": "feature/50-optimization",
+    "mergedAt": "2026-11-25T17:01:29Z",
+    "number": 112,
+    "state": "MERGED",
+    "title": "perf(village): count search results in the page statement, report the optimization"
+  },
+  {
+    "closedAt": "2026-11-25T09:37:30Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnjqQ",
+        "number": 38,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/38"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnzNw",
+        "number": 47,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/47"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfn0vA",
+        "number": 48,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/48"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfn2Ww",
+        "number": 49,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/49"
+      }
+    ],
+    "headRefName": "feature/47-k6-load-tests",
+    "mergedAt": "2026-11-25T09:37:29Z",
+    "number": 111,
+    "state": "MERGED",
+    "title": "feat(platform): add seeds, k6 load tests and the performance baseline"
+  },
+  {
+    "closedAt": "2026-11-25T09:33:41Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnjqQ",
+        "number": 38,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/38"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnzNw",
+        "number": 47,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/47"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfn0vA",
+        "number": 48,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/48"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfn2Ww",
+        "number": 49,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/49"
+      }
+    ],
+    "headRefName": "feature/47-k6-baseline",
+    "mergedAt": null,
+    "number": 110,
+    "state": "CLOSED",
+    "title": "feat(perf): add seeds, k6 load tests and the performance baseline"
+  },
+  {
+    "closedAt": "2026-11-24T23:35:44Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfniGw",
+        "number": 37,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/37"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfno6g",
+        "number": 41,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/41"
+      }
+    ],
+    "headRefName": "feature/37-geocoding-resilience",
+    "mergedAt": "2026-11-24T23:35:44Z",
+    "number": 109,
+    "state": "MERGED",
+    "title": "feat(geo): add geocoding resilience, cache, suggestions and accept"
+  },
+  {
+    "closedAt": "2026-11-24T22:04:47Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnNSA",
+        "number": 25,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/25"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnZig",
+        "number": 32,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/32"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnqrA",
+        "number": 42,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/42"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnsTA",
+        "number": 43,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/43"
+      }
+    ],
+    "headRefName": "feature/42-security-ops",
+    "mergedAt": "2026-11-24T22:04:47Z",
+    "number": 108,
+    "state": "MERGED",
+    "title": "feat(platform): add rate limiting, lockout, security config, health and metrics"
+  },
+  {
+    "closedAt": "2026-11-25T08:36:18Z",
+    "closingIssuesReferences": [],
+    "headRefName": "dependabot/npm_and_yarn/npm-minor-and-patch-7c78927177",
+    "mergedAt": null,
+    "number": 107,
+    "state": "CLOSED",
+    "title": "chore(deps): bump the npm-minor-and-patch group across 1 directory with 22 updates"
+  },
+  {
+    "closedAt": "2026-11-24T14:53:14Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnlSw",
+        "number": 39,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/39"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnt3g",
+        "number": 44,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/44"
+      }
+    ],
+    "headRefName": "feature/39-profile",
+    "mergedAt": "2026-11-24T14:53:14Z",
+    "number": 106,
+    "state": "MERGED",
+    "title": "feat(profile): add village profile, completeness and audit read APIs"
+  },
+  {
+    "closedAt": "2026-11-24T13:41:19Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnHtQ",
+        "number": 22,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/22"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfngcg",
+        "number": 36,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/36"
+      }
+    ],
+    "headRefName": "feature/22-economy",
+    "mergedAt": "2026-11-24T13:41:19Z",
+    "number": 105,
+    "state": "MERGED",
+    "title": "feat(economy): add products, village products and facilities as claims"
+  },
+  {
+    "closedAt": "2026-11-24T13:05:40Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfm_KA",
+        "number": 17,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/17"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnLdA",
+        "number": 24,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/24"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnXvg",
+        "number": 31,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/31"
+      }
+    ],
+    "headRefName": "feature/17-heritage",
+    "mergedAt": "2026-11-24T13:05:40Z",
+    "number": 104,
+    "state": "MERGED",
+    "title": "feat(heritage): add history, events, landmarks and cultural items as claims"
+  },
+  {
+    "closedAt": "2026-11-24T12:24:44Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnS0w",
+        "number": 28,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/28"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnbVw",
+        "number": 33,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/33"
+      }
+    ],
+    "headRefName": "feature/28-population",
+    "mergedAt": "2026-11-24T12:24:44Z",
+    "number": 103,
+    "state": "MERGED",
+    "title": "feat(population): add population records, rules, history and statistics"
+  },
+  {
+    "closedAt": "2026-11-24T11:56:49Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnV7g",
+        "number": 30,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/30"
+      }
+    ],
+    "headRefName": "feature/30-village-search",
+    "mergedAt": "2026-11-24T11:56:49Z",
+    "number": 102,
+    "state": "MERGED",
+    "title": "feat(village): add village search, filters, sort and pagination"
+  },
+  {
+    "closedAt": "2026-11-24T11:17:23Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnQ-w",
+        "number": 27,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/27"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfndDA",
+        "number": 34,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/34"
+      }
+    ],
+    "headRefName": "feature/27-village-facts",
+    "mergedAt": "2026-11-24T11:17:23Z",
+    "number": 101,
+    "state": "MERGED",
+    "title": "feat(village): add village fact claims, projections and nearby search"
+  },
+  {
+    "closedAt": "2026-11-24T10:30:31Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnetA",
+        "number": 35,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/35"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnnJw",
+        "number": 40,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/40"
+      }
+    ],
+    "headRefName": "feature/35-claim-review",
+    "mergedAt": "2026-11-24T10:30:31Z",
+    "number": 100,
+    "state": "MERGED",
+    "title": "feat(curation): add claim review workflow, curation queue and conflicts"
+  },
+  {
+    "closedAt": "2026-11-24T15:28:40Z",
+    "closingIssuesReferences": [],
+    "headRefName": "dependabot/npm_and_yarn/npm-minor-and-patch-8342a03e59",
+    "mergedAt": null,
+    "number": 99,
+    "state": "CLOSED",
+    "title": "chore(deps): bump the npm-minor-and-patch group with 20 updates"
+  },
+  {
+    "closedAt": "2026-11-24T15:25:22Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnF1A",
+        "number": 21,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/21"
+      }
+    ],
+    "headRefName": "feat/21-geocoding-port",
+    "mergedAt": "2026-11-24T15:25:22Z",
+    "number": 98,
+    "state": "MERGED",
+    "title": "feat(geo): add geocoding port with Nominatim and stub adapters"
+  },
+  {
+    "closedAt": "2026-11-18T21:41:26Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnCbw",
+        "number": 19,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/19"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnJtA",
+        "number": 23,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/23"
+      }
+    ],
+    "headRefName": "feature/23-villages",
+    "mergedAt": "2026-11-18T21:41:26Z",
+    "number": 97,
+    "state": "MERGED",
+    "title": "feat(village): add villages, admin units and the publication workflow"
+  },
+  {
+    "closedAt": "2026-11-18T12:46:48Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnA1g",
+        "number": 18,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/18"
+      }
+    ],
+    "headRefName": "feature/18-refresh-logout-me",
+    "mergedAt": "2026-11-18T12:46:48Z",
+    "number": 96,
+    "state": "MERGED",
+    "title": "feat(iam): add refresh-token rotation, logout and /auth/me"
+  },
+  {
+    "closedAt": "2026-11-18T01:23:48Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnEHA",
+        "number": 20,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/20"
+      }
+    ],
+    "headRefName": "feature/20-audit",
+    "mergedAt": "2026-11-18T01:23:48Z",
+    "number": 95,
+    "state": "MERGED",
+    "title": "feat(audit): persist audit entries in an append-only table"
+  },
+  {
+    "closedAt": "2026-11-18T01:17:14Z",
+    "closingIssuesReferences": [],
+    "headRefName": "dependabot/npm_and_yarn/npm-minor-and-patch-a6e6259616",
+    "mergedAt": null,
+    "number": 94,
+    "state": "CLOSED",
+    "title": "chore(deps): bump the npm-minor-and-patch group across 1 directory with 17 updates"
+  },
+  {
+    "closedAt": "2026-11-15T13:34:35Z",
+    "closingIssuesReferences": [],
+    "headRefName": "dependabot/npm_and_yarn/npm-minor-and-patch-bbb1c07895",
+    "mergedAt": null,
+    "number": 93,
+    "state": "CLOSED",
+    "title": "chore(deps): bump the npm-minor-and-patch group with 11 updates"
+  },
+  {
+    "closedAt": "2026-11-03T18:26:57Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfm9Ug",
+        "number": 16,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/16"
+      },
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnPCQ",
+        "number": 26,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/26"
+      }
+    ],
+    "headRefName": "feature/16-claims",
+    "mergedAt": "2026-11-03T18:26:57Z",
+    "number": 92,
+    "state": "MERGED",
+    "title": "feat(curation): implement claims foundation (#16)"
+  },
+  {
+    "closedAt": "2026-11-01T13:48:20Z",
+    "closingIssuesReferences": [],
+    "headRefName": "dependabot/npm_and_yarn/npm-minor-and-patch-02432032aa",
+    "mergedAt": "2026-11-01T13:48:20Z",
+    "number": 91,
+    "state": "MERGED",
+    "title": "chore(deps): bump the npm-minor-and-patch group with 15 updates"
+  },
+  {
+    "closedAt": "2026-11-01T13:43:24Z",
+    "closingIssuesReferences": [],
+    "headRefName": "dependabot/github_actions/actions-minor-and-patch-dc5ed02c9f",
+    "mergedAt": "2026-11-01T13:43:24Z",
+    "number": 90,
+    "state": "MERGED",
+    "title": "ci(deps): bump actions/upload-artifact from 7.0.1 to 7.0.2 in the actions-minor-and-patch group"
+  },
+  {
+    "closedAt": "2026-10-30T23:06:44Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfnPCQ",
+        "number": 26,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/26"
+      }
+    ],
+    "headRefName": "refactor/no-soft-delete-minimal-db-rules",
+    "mergedAt": "2026-10-30T23:06:43Z",
+    "number": 89,
+    "state": "MERGED",
+    "title": "refactor(platform): remove soft delete and value CHECKs, add data model"
+  },
+  {
+    "closedAt": "2026-10-31T16:37:56Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfm4CA",
+        "number": 13,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/13"
+      }
+    ],
+    "headRefName": "feature/13-sources",
+    "mergedAt": "2026-10-31T16:37:55Z",
+    "number": 88,
+    "state": "MERGED",
+    "title": "feat(curation): implement sources API (#13)"
+  },
+  {
+    "closedAt": "2026-10-28T16:25:59Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfm7jg",
+        "number": 15,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/15"
+      }
+    ],
+    "headRefName": "feature/15-village-tables",
+    "mergedAt": "2026-10-28T16:25:59Z",
+    "number": 87,
+    "state": "MERGED",
+    "title": "feat(village): add village and admin unit tables"
+  },
+  {
+    "closedAt": "2026-10-26T18:25:33Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfm2Mw",
+        "number": 12,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/12"
+      }
+    ],
+    "headRefName": "feature/12-name-normalizer",
+    "mergedAt": "2026-10-26T18:25:33Z",
+    "number": 86,
+    "state": "MERGED",
+    "title": "feat(village): add name normalizer"
+  },
+  {
+    "closedAt": "2026-10-25T17:10:05Z",
+    "closingIssuesReferences": [],
+    "headRefName": "dependabot/npm_and_yarn/npm-minor-and-patch-3c0c6b1628",
+    "mergedAt": null,
+    "number": 85,
+    "state": "CLOSED",
+    "title": "chore(deps): bump the npm-minor-and-patch group with 12 updates"
+  },
+  {
+    "closedAt": "2026-10-25T17:09:44Z",
+    "closingIssuesReferences": [],
+    "headRefName": "dependabot/github_actions/actions-minor-and-patch-dc5ed02c9f",
+    "mergedAt": null,
+    "number": 84,
+    "state": "CLOSED",
+    "title": "ci(deps): bump actions/upload-artifact from 7.0.1 to 7.0.2 in the actions-minor-and-patch group"
+  },
+  {
+    "closedAt": "2026-10-25T17:09:23Z",
+    "closingIssuesReferences": [],
+    "headRefName": "dependabot/docker_compose/compose-minor-and-patch-3dfb77fa24",
+    "mergedAt": null,
+    "number": 83,
+    "state": "CLOSED",
+    "title": "chore(deps): bump postgis/postgis from 16-3.5 to 16-3.6 in the compose-minor-and-patch group"
+  },
+  {
+    "closedAt": "2026-10-25T21:46:25Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfm52w",
+        "number": 14,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/14"
+      }
+    ],
+    "headRefName": "feature/14-user-accounts-register-login",
+    "mergedAt": "2026-10-25T21:46:24Z",
+    "number": 82,
+    "state": "MERGED",
+    "title": "feat(iam): add user registration and login"
+  },
+  {
+    "closedAt": "2026-10-24T17:10:01Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfmygA",
+        "number": 10,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/10"
+      }
+    ],
+    "headRefName": "feature/10-jwt-guards-roles-current-user",
+    "mergedAt": "2026-10-24T17:10:01Z",
+    "number": 81,
+    "state": "MERGED",
+    "title": "feat(iam): add JWT authentication and role guards"
+  },
+  {
+    "closedAt": "2026-10-24T12:18:59Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfm0RA",
+        "number": 11,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/11"
+      }
+    ],
+    "headRefName": "docs/11-adr-architecture-stack",
+    "mergedAt": "2026-10-24T12:18:59Z",
+    "number": 80,
+    "state": "MERGED",
+    "title": "docs: add ADR-001 architecture and ADR-002 technology stack"
+  },
+  {
+    "closedAt": "2026-10-19T18:50:23Z",
+    "closingIssuesReferences": [],
+    "headRefName": "momenaydi-patch-1",
+    "mergedAt": "2026-10-19T18:50:22Z",
+    "number": 79,
+    "state": "MERGED",
+    "title": "Update README.md"
+  },
+  {
+    "closedAt": "2026-10-19T17:06:12Z",
+    "closingIssuesReferences": [],
+    "headRefName": "AliKhalilDev-patch-1",
+    "mergedAt": "2026-10-19T17:06:12Z",
+    "number": 78,
+    "state": "MERGED",
+    "title": "docs: add Ali Khalil to team in README"
+  },
+  {
+    "closedAt": "2026-10-18T16:19:26Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfmwlw",
+        "number": 9,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/9"
+      }
+    ],
+    "headRefName": "feature/9-shared-kernel-part-2",
+    "mergedAt": "2026-10-18T16:19:25Z",
+    "number": 77,
+    "state": "MERGED",
+    "title": "feat(platform): shared kernel part 2: transactions, optimistic locking, events, audit port, Swagger"
+  },
+  {
+    "closedAt": "2026-10-18T15:29:11Z",
+    "closingIssuesReferences": [],
+    "headRefName": "chore/codeowners-dependabot-policy",
+    "mergedAt": "2026-10-18T15:29:11Z",
+    "number": 76,
+    "state": "MERGED",
+    "title": "chore: make Baraa sole code owner and hold core dependency majors"
+  },
+  {
+    "closedAt": "2026-10-18T15:27:04Z",
+    "closingIssuesReferences": [],
+    "headRefName": "fix/revert-types-node-25",
+    "mergedAt": "2026-10-18T15:27:04Z",
+    "number": 75,
+    "state": "MERGED",
+    "title": "fix(deps): revert @types/node 25, stay on 24 to match the Node 24 runtime"
+  },
+  {
+    "closedAt": "2026-10-18T14:41:34Z",
+    "closingIssuesReferences": [],
+    "headRefName": "dependabot/npm_and_yarn/types/node-25.9.9",
+    "mergedAt": "2026-10-18T14:41:34Z",
+    "number": 74,
+    "state": "MERGED",
+    "title": "chore(deps-dev): bump @types/node from 24.19.2 to 25.9.9"
+  },
+  {
+    "closedAt": "2026-10-18T14:09:31Z",
+    "closingIssuesReferences": [],
+    "headRefName": "dependabot/npm_and_yarn/npm-minor-and-patch-959281d7d2",
+    "mergedAt": "2026-10-18T14:09:31Z",
+    "number": 73,
+    "state": "MERGED",
+    "title": "chore(deps): bump the npm-minor-and-patch group with 10 updates"
+  },
+  {
+    "closedAt": "2026-10-17T20:30:26Z",
+    "closingIssuesReferences": [],
+    "headRefName": "chore/5-onboarding-hamam",
+    "mergedAt": "2026-10-17T20:30:26Z",
+    "number": 72,
+    "state": "MERGED",
+    "title": "docs: add Hamam to team table"
+  },
+  {
+    "closedAt": "2026-10-17T20:04:07Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfmtRg",
+        "number": 7,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/7"
+      }
+    ],
+    "headRefName": "docs/issue-7-yahya-readme",
+    "mergedAt": "2026-10-17T20:04:07Z",
+    "number": 71,
+    "state": "MERGED",
+    "title": "docs: add Yahya to team README (#7)"
+  },
+  {
+    "closedAt": "2026-10-16T18:52:18Z",
+    "closingIssuesReferences": [],
+    "headRefName": "feature/9-shared-kernel-part-1",
+    "mergedAt": "2026-10-16T18:52:17Z",
+    "number": 70,
+    "state": "MERGED",
+    "title": "feat(platform): shared kernel part 1: errors, validation, pagination, ids, logging"
+  },
+  {
+    "closedAt": "2026-10-13T06:14:11Z",
+    "closingIssuesReferences": [],
+    "headRefName": "dependabot/npm_and_yarn/typescript-7.0.2",
+    "mergedAt": null,
+    "number": 69,
+    "state": "CLOSED",
+    "title": "chore(deps-dev): bump typescript from 6.0.3 to 7.0.2"
+  },
+  {
+    "closedAt": "2026-10-13T06:16:02Z",
+    "closingIssuesReferences": [],
+    "headRefName": "dependabot/npm_and_yarn/types/node-26.6.4",
+    "mergedAt": null,
+    "number": 68,
+    "state": "CLOSED",
+    "title": "chore(deps-dev): bump @types/node from 24.19.2 to 26.6.4"
+  },
+  {
+    "closedAt": "2026-10-12T17:30:02Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfmoTg",
+        "number": 4,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/4"
+      }
+    ],
+    "headRefName": "ci/4-github-actions",
+    "mergedAt": "2026-10-12T17:30:02Z",
+    "number": 67,
+    "state": "MERGED",
+    "title": "ci: CI pipeline on every pull request"
+  },
+  {
+    "closedAt": "2026-10-12T17:00:56Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfmmgA",
+        "number": 3,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/3"
+      }
+    ],
+    "headRefName": "chore/3-compose-drizzle",
+    "mergedAt": "2026-10-12T17:00:56Z",
+    "number": 66,
+    "state": "MERGED",
+    "title": "chore(platform): Docker Compose and Drizzle baseline"
+  },
+  {
+    "closedAt": "2026-10-12T14:54:40Z",
+    "closingIssuesReferences": [
+      {
+        "id": "I_kwDOVD-FDM8AAAABWfmk2A",
+        "number": 2,
+        "repository": {
+          "id": "R_kgDOVD-FDA",
+          "name": "Qaryati",
+          "owner": { "id": "U_kgDOCYeiFA", "login": "baraafanah21" }
+        },
+        "url": "https://github.com/baraafanah21/Qaryati/issues/2"
+      }
+    ],
+    "headRefName": "chore/2-nestjs-skeleton",
+    "mergedAt": "2026-10-12T14:54:40Z",
+    "number": 65,
+    "state": "MERGED",
+    "title": "chore(platform): NestJS skeleton with module folders and boundary rules"
+  }
+]

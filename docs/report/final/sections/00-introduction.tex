@@ -1,0 +1,50 @@
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+\label{sec:introduction}
+
+\paragraph{The problem.}
+Many Palestinian villages are poorly recorded, and the records that exist disagree. One
+source gives a population of a village in 1945, a second source gives another number, and
+an oral history names the village differently from a British Mandate map. A database that
+holds one value per field has two bad options here: keep the first value and ignore the
+rest, or let the last writer overwrite it. In both cases the disagreement disappears, and
+with it the evidence a reader needs to judge the number.
+
+Qaryati is the team's answer. It is a backend for structured, sourced knowledge about
+Palestinian villages: names and their origins, administrative affiliation, location,
+population history, history and heritage, landmarks, economy and facilities
+(\code{README.md}). It never stores a single overwritable value. Every fact is a
+\textbf{claim} with a source, an author and a review state, and readers see the one claim
+per question that an editor has verified and preferred. The other claims stay as evidence.
+
+\paragraph{The users.}
+The API has three roles, ordered \code{CONTRIBUTOR} $\leq$ \code{EDITOR} $\leq$
+\code{ADMIN}, plus anonymous readers (\code{docs/security.md}).
+\emph{Readers} need no account; they search villages and read published facts, each with
+its source. \emph{Contributors} register themselves and submit facts with a source.
+\emph{Editors} verify, dispute, reject or prefer claims, work through the review queue and
+the conflict list, and publish villages; an editor never reviews a claim they wrote.
+\emph{Administrators} manage accounts, read the whole audit trail and may hard-delete a
+village that holds spam or personal data.
+
+\paragraph{The scope.}
+The API was released as v1.0.0 on 30 November 2026 (tag \code{v1.0.0} on \code{e720813}).
+On 1 December 2026 two more pull requests were merged: a web client in Arabic (\#118,
+v1.1.0 of \code{web/package.json}) and a seed of 94 real villages from PCBS and
+OpenStreetMap files (\#119). The API did not change, so the root \code{package.json} stays
+at 1.0.0 (\code{CONTEXT.md}). Out of scope are email verification, password reset,
+multi-factor authentication, several API instances and bulk import of external datasets
+(README, ``Scope''). The full scope table is \cref{tab:scope}.
+
+\paragraph{How to read this report.}
+The seven numbered sections follow the order in which the project is graded.
+\Cref{sec:technologies} lists the technologies and tools, \cref{sec:architecture} the
+architecture and why it was chosen, \cref{sec:database} the database and its full schema,
+and \cref{sec:external} the external services and data sources. \Cref{sec:repository}
+describes the GitHub repository and the workflow around it. \Cref{sec:solution} shows how
+the system solves the problem, from the claims model to security, performance, testing and
+the user interface, with one real village followed from a census row to its public page.
+\Cref{sec:beyond} lists the features added beyond the proposal. Every number in the report
+comes from a file in the repository, from Git history or from GitHub; \code{facts.md} next
+to the sources lists each one with its origin. A separate progress report covers the plan,
+the timeline and what changed.

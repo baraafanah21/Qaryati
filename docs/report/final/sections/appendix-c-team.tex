@@ -1,0 +1,27 @@
+\section{Team and module ownership}
+\label{app:team}
+
+\Cref{tab:team} is the team table of the README. Owners of each module and of each ADR are also
+named in \code{docs/architecture.md} and \code{docs/adr/README.md}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Team, roles and module ownership (README, ``Team'').}
+  \label{tab:team}
+  \small
+  \begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X l@{}}
+    \toprule
+    Name & GitHub & Role & Modules \\
+    \midrule
+    Baraa & \code{@baraafanah21} & repository owner, reviewer, platform lead & platform, shared \\
+    Yahya & \code{@yahya-ka}     & sources and verification, audit, population & curation, audit, population \\
+    Hamam & \code{@hamam-kha25}  & IAM, security, economy & iam, economy \\
+    Ali   & \code{@AliKhalilDev} & heritage, geocoding, performance report & heritage, geo \\
+    Momen & \code{@momenaydi}    & villages, search, geography, village profile & village, profile \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+ADR owners (\code{docs/adr/README.md}): ADR-001, ADR-002 and ADR-003 by Baraa, ADR-004 by
+Hamam, ADR-005 by Ali. Baraa is the only code owner and the only one who merges
+(\code{docs/workflow.md}). The team built the web client (issues \#61 to \#64), like the rest of the project.

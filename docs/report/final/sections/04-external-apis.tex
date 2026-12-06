@@ -1,0 +1,250 @@
+\section{External APIs}
+\label{sec:external}
+
+Qaryati depends on three outside sources, each with its own terms: Nominatim, the
+OpenStreetMap geocoder, which the API calls; OpenStreetMap's map tiles, which the web
+client loads in the user's browser; and the public files of the Palestinian Central Bureau
+of Statistics (PCBS) and one OpenStreetMap boundary answer, which a development seed reads
+from \code{data/}. \Cref{tab:external} summarises them; the subsections give the details.
+
+\begin{table}[htbp]
+  \centering
+  \caption{External services and data sources, how each is used and tested.}
+  \label{tab:external}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.4cm}
+                                  >{\raggedright\arraybackslash}X
+                                  >{\raggedright\arraybackslash}X
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Source & Used for, and how it is called & Limits and failure handling & How it is tested \\
+    \midrule
+    Nominatim (API)
+      & location suggestions for editors; the API calls it with \code{fetch} through the
+        \code{GeocodingPort}
+      & at most one request per second, identifying \code{User-Agent}; timeout, retries,
+        circuit breaker, rate limiter, Redis cache; 502 to the client
+      & nock with \code{disableNetConnect()}; a stub adapter in CI; real Redis in
+        Testcontainers \\
+    OpenStreetMap tiles (web client)
+      & the background of the search and village maps; the browser loads
+        \code{tile.openstreetmap.org} through Leaflet
+      & tile usage policy: attribution, visible area only, no prefetching; a failed tile
+        leaves a blank square, the page still works
+      & not covered by an automated test; seen in the Playwright screenshots \\
+    PCBS files and an OSM boundary answer (\code{data/})
+      & names, governorate and census population of 94 villages, and a governorate check
+        for suggested points, written by \cmd{npm run db:seed:regions} through the API
+      & read from files in the repository, never at run time of the API; a value no file
+        gives is left out
+      & unit tests on lines copied from the real files; both Burqas for the polygon check \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Nominatim geocoding}
+\label{sec:geo}
+
+
+Qaryati calls one external API: a geocoder that suggests coordinates for a village from its
+name. The real provider is Nominatim, the OpenStreetMap geocoder. ADR-005
+(\code{docs/adr/0005-geocoding-integration.md}) records the decision, and
+\code{docs/external-api.md} and \code{src/modules/geo/README.md} describe the code.
+
+\subsubsection{Why it needs care}
+
+Four facts shaped the design (ADR-005, ``Context''):
+
+\begin{itemize}
+  \item Nominatim's usage policy~\cite{nominatim-policy} allows at most one request per
+        second and requires a \code{User-Agent} that identifies the application. A client
+        that ignores it gets blocked.
+  \item An external service is slow or down at times, and its failure must never break
+        search or the village profile.
+  \item Tests and CI have no internet and must not depend on a third party.
+  \item Many villages were depopulated in 1948 and lie inside today's Israel, so the search
+        area is \cmd{countrycodes=ps,il}.
+\end{itemize}
+
+\subsubsection{A port, two adapters and three decorators}
+
+The use cases see one port, \code{GeocodingPort}
+(\code{src/modules/geo/application/geocoding.port.ts}), whose \code{search} method returns
+candidates or throws one of two errors, \code{GEOCODING_UNAVAILABLE} (with a
+\code{transient} flag) or \code{GEOCODING_BAD_RESPONSE}. Both reach the client as 502, and
+the provider's body never does. Two adapters implement the port:
+\code{NominatimGeocodingAdapter}, which calls Nominatim with Node's \code{fetch} and validates
+the answer with zod, and \code{StubGeocodingAdapter}, with fixed answers for six villages and
+no network. The stub is the default for development, tests, CI and the load tests;
+\code{GEO_PROVIDER} picks the adapter. \code{geo.module.ts} wraps the adapter in three
+decorators, each tested on its own (\cref{fig:geo-path}).
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/geocoding-path}
+  \caption[Request path of a geocoding suggestion]{Request path of a geocoding suggestion
+    (ADR-005, \texttt{docs/external-api.md}). The order of the decorators matters: the cache
+    is outermost, so a hit costs no rate-limit or breaker budget; the rate limiter is
+    innermost, so every retry waits its turn too. The stub adapter skips the rate limiter.}
+  \label{fig:geo-path}
+\end{figure}
+
+\Cref{tab:geo-policy} lists the defaults and the reason for each. All of them are
+configuration (\code{docs/configuration.md}); the resilience policies use the cockatiel
+library.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Resilience policy of the geocoder (\texttt{docs/external-api.md}, ADR-005).}
+  \label{tab:geo-policy}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.2cm}
+                                  >{\raggedright\arraybackslash}p{5.4cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Policy & Default & Why \\
+    \midrule
+    Timeout & 5\,000 ms per attempt (\code{GEO_TIMEOUT_MS}); the \code{fetch} is aborted
+            & a geocoder that takes longer is effectively down \\
+    Retry & at most 2 retries, exponential backoff with jitter from 200 ms
+            (\code{GEO_RETRY_BASE_MS}), only for timeouts, network errors and 502, 503, 504
+          & transient failures usually pass a moment later \\
+    No retry & 429, other 4xx, 500, a malformed body
+             & retrying a rate limit makes it worse; a 4xx or a bad body will not fix itself \\
+    Circuit breaker & opens after 5 consecutive failed calls; one trial call after 30 s
+                    & while the provider is down, failing at once is kinder to editors and to the provider \\
+    Rate limit & one call at a time, at least 1\,000 ms between starts; wait at most 5\,000 ms for a turn
+               & the usage policy allows one request per second; a caller who would wait longer gets a 502 \\
+    Cache (Redis) & 30 days for results, 24 hours for empty results; errors never cached
+                  & places do not move; an empty answer may change when OpenStreetMap is edited \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The cache key is \code{geo:v1:} followed by the SHA-256 digest of the provider, the
+normalised names and the limit, so spellings that \code{normalizeName} treats as equal share
+one entry and no name appears in a Redis key. A Redis failure falls through to the provider:
+an outage of the cache costs speed and rate-limit budget, never a request.
+
+\subsubsection{From suggestion to claim}
+
+Two endpoints, both for editors, use the port:
+
+\begin{enumerate}
+  \item \cmd{POST /villages/\{id\}/geocode-suggestions} searches the village's preferred
+        Arabic name, then its English name, and answers 200 with the candidates. Nothing is
+        stored, and no transaction is open while the external call runs.
+  \item \cmd{POST /villages/\{id\}/geocode-suggestions/accept} turns one candidate into a
+        claim. In one transaction it finds or creates the provider's \code{EXTERNAL_API}
+        source through curation's \code{SourceWriter}, then submits a \code{LOCATION} claim
+        with precision \code{APPROXIMATE} through village's \code{VillageFactWriter}. The
+        claim is \code{UNVERIFIED}.
+\end{enumerate}
+
+The geocoder therefore never writes data on its own. A suggestion is a claim like any other:
+it cites a source, and another editor must verify it before the public sees it (four eyes).
+Accepting the same candidate twice is a 409, because the duplicate index rejects the same
+value from the same source. The geo module touches no village or curation table; both writes
+go through the owners' facades.
+
+\subsubsection{What the team chose not to build}
+
+Issue \#41 planned a BullMQ worker that geocodes in the background and stores suggestions
+for a later \code{GET}. ADR-005 rejected it: the call is rare and triggered by an editor, and
+the rate limiter, the breaker and the cache already give the guarantees the queue was for.
+A synchronous 200 is also simpler for the client than 202 plus polling. The cost is written
+down: the limiter and the breaker are per process, so with several API instances each would
+allow one request per second, and an editor waits for the call (about three attempts of
+5~s in the worst case). A shared limiter in Redis or a queue is listed as the next step.
+
+\subsubsection{Evidence}
+
+All HTTP tests use nock with \code{disableNetConnect()}, so CI needs no internet. The adapter
+test covers success, empty answers, the English-name fallback, malformed JSON, 429, 500, 503,
+a timeout and a network error. \code{resilient-geocoder.spec.ts} shows that only transient
+failures are retried and that five failures open the breaker.
+\code{test/geo/geocoding-cache.int-spec.ts} runs the cache against a real Redis from
+Testcontainers. \code{test/geo/geocode-suggestions.e2e-spec.ts} makes the provider fail until
+the breaker opens and then checks that the sixth call never reaches the provider and that
+\cmd{GET /villages} and the profile still answer 200.
+
+\subsection{OpenStreetMap tiles in the web client}
+\label{sec:osm-tiles}
+
+The web client's maps (\cref{sec:ui}) draw OpenStreetMap's standard raster tiles with
+Leaflet. The tile layer is one constant in \code{web/src/components/PinMap.tsx}:
+\code{https://tile.openstreetmap.org/{z}/{x}/{y}.png}, with \cmd{maxZoom=19} and the
+attribution ``\copyright{} OpenStreetMap contributors'' linked to the copyright
+page~\cite{osm-copyright}. The browser fetches the tiles directly; the API never proxies
+them, so the tile servers see the user's browser, not the Qaryati server.
+
+The tile usage policy~\cite{osm-tile-policy} asks for a visible attribution, a valid
+referrer and no bulk or offline downloading. The client shows the attribution in the map
+corner, loads only the tiles of the visible area and does not prefetch. In the dark theme
+the same tiles are inverted with a CSS filter instead of loading a second tile set
+(\code{web/README.md}). If the tile server is slow or refuses a request, Leaflet leaves the
+square blank; the pins, the facts and the rest of the page come from the API and still
+work. No automated test checks the tiles: the Vitest tests do not render the map, and the
+Playwright screenshots (\code{web/docs/}) show it against the live tile server. A client
+with real traffic would need its own tile provider or a commercial one, as the policy says
+for heavy use.
+
+\subsection{Data sources of the regional dataset}
+\label{sec:data-sources}
+
+The dev seed's 15 villages are illustrative (\cref{sec:seed}). To show the provenance model
+on real data, pull request \#119 added \cmd{npm run db:seed:regions}
+(\code{src/seed/regions/}), which writes the villages of the Qalqilya and Nablus
+governorates plus Tammun (Tubas) and Jaba' (Jenin) through the running API, with every
+value taken from a file kept in the repository (\code{data/pcbs/README.md},
+\code{data/osm/README.md}, \code{src/seed/README.md}).
+
+\paragraph{PCBS files.}
+Three public statistics of the Palestinian Central Bureau of Statistics, downloaded on
+1 December 2026 from \code{pcbs.gov.ps} and kept unchanged with their SHA-256 digests:
+
+\begin{itemize}
+  \item the \emph{Palestinian Localities Guidance 2017}~\cite{pcbs-localities-2017}, a
+        workbook of 613 localities ``that show the presence of the population'', which gives
+        the Arabic and English names, the governorate and the locality code;
+  \item the \emph{Census 2017 Final Results, Summary}~\cite{pcbs-census-2017}, Table 29,
+        population by locality and sex;
+  \item the \emph{Census 2007 Final Results in the West Bank, Summary}~\cite{pcbs-census-2007},
+        Table 26, population by locality.
+\end{itemize}
+
+The seed never parses a PDF or a workbook at run time. \code{scripts/pcbs/extract.sh} turns
+the originals into three text files committed next to them: \cmd{pdftotext -layout} for the
+two census tables and a dependency-free \code{xlsx-to-csv.mjs} for the guide, so a reviewer
+can read and diff them. Rows are joined on the PCBS locality code. Names come only from the
+guide, because PDF text extraction breaks Arabic letters. The readers in
+\code{src/seed/regions/pcbs.ts} check every census row (females plus males must equal the
+total), so a misread line stops the seed instead of writing a wrong number. Two codes
+covered a different area in 2007 than in 2017, so their 2007 totals are left out rather
+than reconciled. The \code{data/pcbs/README.md} records the files as public statistics but
+names no licence. \todo{PCBS terms of use for redistributing the three files in the repository}
+
+\paragraph{OpenStreetMap boundaries.}
+OpenStreetMap tags the Palestinian governorates \code{boundary=disputed}, so Nominatim's
+address for a West Bank village never names its governorate: Burqa in Nablus comes back as
+``Burqa, Area B, West Bank'' (in Arabic), with the Oslo area but no governorate, and the same search also returns a second
+Burqa near Ramallah. To tell them apart, the seed keeps one saved answer of the public
+Nominatim \code{lookup} endpoint with the boundary polygons of four governorate relations
+(Jenin, Nablus, Qalqilya, Tubas) in \code{data/osm/governorate-boundaries.json}, fetched on
+1 December 2026. A suggestion is accepted only when its name equals the PCBS name under
+\code{normalizeName} \emph{and} its point lies inside the governorate's polygon
+(\code{containsPoint}, unit-tested with both Burqas). The data is \copyright{}
+OpenStreetMap contributors under the Open Database Licence~\cite{osm-copyright}; it is used
+unchanged, only for this check, and is not shown by the app.
+
+\paragraph{Calls and limits.}
+The seed reaches Nominatim only through the API's own suggestion and accept endpoints
+(\cref{sec:geo}), so the rate limiter, the breaker and the cache apply to it as to an
+editor. A run takes about three and a half minutes: one geocoder call per second plus about
+1\,500 API requests. A 502 from the geocoder is waited out three times, 31~s apart; no
+match means no location, and the village is listed in the seed's report. On a fresh stack
+the seed created 94 villages (Nablus 60, Qalqilya 32, Tubas 1, Jenin 1), 68 of them with a
+location. The other 26 have none because OpenStreetMap spells the name differently (``Bait
+Iba'', ``Jayyous''), because only a school or a road came back, because the only match lies
+outside the governorate polygon, or because nothing was found. \Cref{sec:worked-example}
+follows one of these villages from its census row to its public page.

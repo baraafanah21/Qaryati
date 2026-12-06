@@ -1,0 +1,50 @@
+% Login, an authorised request, refresh and logout (docs/security.md, iam README).
+\begin{tikzpicture}[
+    head/.style={minimum width=3.0cm, minimum height=8mm, font=\small\bfseries},
+    m/.style={->, thick, draw=cPurple!85!black},
+    r/.style={->, thick, dashed, draw=black!70},
+    db/.style={->, thick, draw=cSky!70!black},
+    t/.style={font=\small, align=center, inner sep=1.5pt},
+    phase/.style={font=\small\itshape, text=cGrey, anchor=west},
+  ]
+  \def\xc{0} \def\xa{6.75} \def\xd{12.85}
+  \node[ctx, head] (C) at (\xc,0) {Client};
+  \node[box, head] (A) at (\xa,0) {API (iam)};
+  \node[store, head, minimum height=9mm] (D) at (\xd,0) {PostgreSQL};
+  \foreach \x in {\xc,\xa,\xd} \draw[cGrey, thin] (\x,-0.5) -- (\x,-17.1);
+
+  % phase separators
+  \newcommand{\phase}[2]{%
+    \draw[cGrey!60, dashed] (-1.4,#1) -- (14.3,#1);
+    \node[phase, anchor=north east, fill=white, inner sep=1pt] at (14.3,#1-0.05) {#2};}
+
+  \phase{-0.8}{1. Login}
+  \draw[m]  (\xc,-1.6) -- node[t, above] {\texttt{POST /auth/login} \{email, password\}} (\xa,-1.6);
+  \draw[db] (\xa,-2.6) -- node[t, above] {\texttt{SELECT} account \texttt{FOR UPDATE};\\verify Argon2id; lockout rules} (\xd,-2.6);
+  \draw[db] (\xa,-3.6) -- node[t, above] {\texttt{INSERT refresh\_token}\\(SHA-256 digest, new family); audit} (\xd,-3.6);
+  \draw[r]  (\xa,-4.5) -- node[t, above] {200: access token (RS256, 15 min),\\refresh token, \texttt{expiresIn: 900}} (\xc,-4.5);
+
+  \phase{-5.0}{2. Authorised request}
+  \draw[m]  (\xc,-5.8) -- node[t, above] {\texttt{GET /api/v1/\ldots}, \texttt{Authorization: Bearer}} (\xa,-5.8);
+  \node[sec, t, text width=5.4cm] at (9.9,-6.5)
+    {signature, issuer, lifetime and role checked with the public key; \textbf{no database read}};
+  \draw[r]  (\xa,-7.3) -- node[t, above] {200} (\xc,-7.3);
+
+  \phase{-7.8}{3. Refresh (rotation)}
+  \draw[m]  (\xc,-8.6) -- node[t, above] {\texttt{POST /auth/refresh} \{refreshToken\}} (\xa,-8.6);
+  \draw[db] (\xa,-9.6) -- node[t, above] {\texttt{SELECT} by digest \texttt{FOR UPDATE};\\\texttt{decideRefresh()}} (\xd,-9.6);
+  \draw[db] (\xa,-10.6) -- node[t, above] {revoke old, \texttt{INSERT} new\\(same family)} (\xd,-10.6);
+  \draw[r]  (\xa,-11.5) -- node[t, above] {200: new access token, new refresh token} (\xc,-11.5);
+  \node[bad, t, text width=5.4cm, anchor=north] at (9.9,-11.8)
+    {revoked token presented again: revoke the whole family, audit \texttt{session.reuse\_detected}, 401};
+
+  \phase{-13.4}{4. Logout}
+  \draw[m]  (\xc,-14.2) -- node[t, above] {\texttt{POST /auth/logout} \{refreshToken\}} (\xa,-14.2);
+  \draw[db] (\xa,-15.2) -- node[t, above] {revoke every active token\\of the family; audit} (\xd,-15.2);
+  \draw[r]  (\xa,-16.3) -- node[t, above] {204, also for an unknown token} (\xc,-16.3);
+
+  \node[note, anchor=north west, text width=15.4cm] at (-1.45,-17.3)
+    {Solid purple: client request; solid light blue: database statement; dashed: response.
+     Every failed login or refresh answers the same 401 \texttt{INVALID\_CREDENTIALS};
+     logout always answers 204.};
+\end{tikzpicture}

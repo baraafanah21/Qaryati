@@ -1,0 +1,26 @@
+% Layers inside one module (docs/architecture.md, "Inside a module: hexagonal layers").
+\begin{tikzpicture}[
+    layer/.style={box, minimum width=3.9cm, minimum height=1.9cm, text width=3.6cm},
+  ]
+  \node[layer] (web) at (0,0)
+    {\textbf{web}\\[2pt] controllers, zod schemas, Swagger decorators};
+  \node[layer] (app) at (5.6,0)
+    {\textbf{application}\\[2pt] use cases, \texttt{@Transactional()}, ports it needs};
+  \node[layer, fill=cBlue!25] (dom) at (11.2,0)
+    {\textbf{domain}\\[2pt] entities, rules, repository ports; plain TypeScript};
+  \node[ctx, minimum width=3.9cm, text width=3.6cm] (pub) at (5.6,2.6)
+    {\textbf{index.ts}\\[2pt] the only file other modules may import};
+  \node[layer, draw=cSky!80!black, fill=cSky!15, minimum width=9.5cm, text width=9.2cm]
+    (inf) at (8.4,-3.0)
+    {\textbf{infrastructure}\\[2pt] adapters: Drizzle repositories and \texttt{schema.ts}, Redis, HTTP clients};
+
+  \draw[dep] (web) -- node[font=\small, above] {imports} (app);
+  \draw[dep] (app) -- node[font=\small, above] {imports} (dom);
+  \draw[impl] (pub) -- node[font=\small, right] {re-exports facades} (app);
+  \draw[impl] (inf.north -| dom.south) -- node[font=\small, right] {implements ports} (dom.south);
+  \draw[impl] (inf.north -| app.south) -- node[font=\small, left] {implements ports} (app.south);
+
+  \node[note, anchor=north west, text width=15cm] at (-1.95,-4.2)
+    {Solid: import direction, always toward \texttt{domain}.
+     Dashed: implementation or re-export; neither is an import into \texttt{domain}.};
+\end{tikzpicture}

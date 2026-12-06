@@ -1,0 +1,219 @@
+\section{The GitHub repository}
+\label{sec:repository}
+
+The whole project lives in one public GitHub repository,
+\url{https://github.com/baraafanah21/Qaryati}, created on 10 October 2026: the API, the web
+client, the migrations, the tests, the load tests, the source data of the regional seed, the
+plan, the documentation and these reports. Squash merging is the only merge method, and
+head branches are deleted after a merge (repository settings, read with \cmd{gh repo view}).
+
+\subsection{Folder structure}
+
+\Cref{fig:repo-tree} shows the top two levels of the repository with one line each. The
+split follows the architecture: \code{src/modules} holds the nine modules of
+\cref{sec:architecture}, \code{src/shared} and \code{src/platform} the shared code, and
+\code{web/} the client, which is a separate npm project.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}{0.96\textwidth}
+    \input{figures/repo-tree}
+  \end{minipage}
+  \caption[Repository structure]{Repository structure, top two levels (\texttt{git ls-tree}
+    on \texttt{main}). Single-tool configuration files (\texttt{.prettierrc.json},
+    \texttt{.nvmrc}, \ldots) are left out.}
+  \label{fig:repo-tree}
+\end{figure}
+
+\subsection{Branches and the workflow}
+
+Every change follows one path (\code{docs/workflow.md}, \code{CONTEXT.md}):
+
+\begin{enumerate}
+  \item an \textbf{issue} with acceptance criteria, created from \code{docs/plan/issues.json}
+        by \code{scripts/github-bootstrap.sh}, or by hand for later work;
+  \item a \textbf{branch} named \code{<type>/<issue>-<slug>}, for example
+        \code{feature/28-population} or \code{docs/58-apidog-and-release-prep};
+  \item a \textbf{pull request} that follows the template and says \cmd{Closes \#28}, so the
+        issue closes when it merges;
+  \item a \textbf{review} by Baraa, the only code owner, and green CI;
+  \item a \textbf{squash merge}: each pull request becomes one commit on \code{main} whose
+        subject is the pull request title with its number, for example
+        \cmd{feat(population): add population records, rules, history and statistics (\#103)}.
+\end{enumerate}
+
+Branch protection on \code{main} (read with \cmd{gh api .../branches/main/protection})
+requires a pull request with one approving review from a code owner, resolved
+conversations, linear history and the five required checks of \cref{fig:ci}, strict, so
+the branch must contain the latest \code{main}. ``Enforce for admins'' is off: Baraa's own
+pull requests cannot get a code-owner approval, because GitHub never lets authors approve
+their own work, so he merges them with the admin bypass once CI is green; a review from a
+teammate is recommended for them (\code{CONTEXT.md}). One commit reached \code{main} without
+a pull request: \code{e16b538} on 26 October 2026, a fix to \code{normalizeName} pushed
+directly after \#86. Apart from it and the first two commits (the initial commit and the
+bootstrap commit for issue \#1), every commit on \code{main} is a squash-merged pull request.
+
+\subsection{Commit conventions}
+
+Commits and pull request titles are Conventional Commits with the module as scope, for
+example \cmd{feat(population): add record rules} or \cmd{perf(village): count search results
+in the page statement}. The scope list is closed: \code{commitlint.config.mjs} accepts
+\code{platform}, \code{shared}, the nine module names, \code{web}, \code{deps} and
+\code{report}, and the \code{commit-msg} hook (Husky) rejects any other, so a typo such as
+\code{vilage} fails the commit. The \code{pre-commit} hook runs lint-staged (ESLint and
+Prettier on the staged files). The scope \code{report} was added with these reports. A
+pull request aims at about 400 changed lines at most (\code{docs/workflow.md}).
+
+\subsection{Templates, code owners and Dependabot}
+
+\begin{itemize}
+  \item \emph{Pull request template} (\code{.github/pull_request_template.md}): \cmd{Closes \#},
+        What, Why, How it was tested (unit, integration, manual), Design decisions, and a
+        checklist: CI green, no secrets, Swagger decorators on new endpoints, every write
+        audited, migrations generated on the latest \code{main}, docs updated.
+  \item \emph{Issue template} (\code{.github/ISSUE_TEMPLATE/task.md}) with owner, due date,
+        acceptance criteria and definition of done, the shape of every planned issue.
+  \item \emph{CODEOWNERS}: one line, \cmd{* @baraafanah21}. Every pull request, Dependabot's
+        included, needs his approval, and only he merges.
+  \item \emph{Dependabot} (\code{.github/dependabot.yml}): weekly on Sunday for npm, GitHub
+        Actions and the Compose and Docker images; minor and patch updates arrive as one
+        grouped pull request per ecosystem; at most three open pull requests each; majors of
+        the core packages (TypeScript, NestJS, Drizzle, Jest, ESLint, \code{@types/node},
+        \ldots) are ignored and need their own issue. Of its 17 pull requests, 4 were
+        merged, 11 closed without merging and 2 are open (\cmd{gh pr list}). One merged
+        update, \code{@types/node} 25 (\#74), was reverted the same day (\#75): it let code
+        compile against APIs that Node 24 does not have (\code{docs/ci.md}).
+\end{itemize}
+
+\subsection{The CI pipeline}
+\label{sec:testing}
+
+GitHub Actions runs \code{.github/workflows/ci.yml} on every pull request and on every push to
+\code{main} (\cref{fig:ci}). Six jobs run in parallel on \code{ubuntu-24.04}; five of them are
+required status checks on \code{main}, and the \code{web} job runs on every pull request but is
+not required yet (\code{docs/ci.md}).
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/ci-pipeline}
+  \caption[The CI pipeline]{The CI pipeline (\texttt{.github/workflows/ci.yml},
+    \texttt{docs/ci.md}). The six jobs run in parallel. A pull request can merge only when the
+    five required jobs (solid borders) passed on a branch that is up to date with
+    \texttt{main}; the \texttt{web} job (dashed) runs but does not block. Times are the
+    typical times from \texttt{docs/ci.md}; the limit is each job's \texttt{timeout-minutes}.}
+  \label{fig:ci}
+\end{figure}
+
+The \code{quality} job catches the problems that tests do not: a schema change without its
+migration (\cmd{npm run db:drift} runs \cmd{drizzle-kit generate} and fails if it writes
+anything), a stale OpenAPI file, a broken load-test script (\cmd{k6 inspect}), and every
+architecture rule of \cref{sec:architecture}. The \code{docker} job starts the whole Compose
+stack from \code{.env.example} as a teammate would, and fails if a service is unhealthy after
+180 seconds, if \code{/api/v1/health/live} does not answer, or if the API did not log
+\cmd{Connected to PostgreSQL as qaryati\_app}.
+
+The workflow itself is hardened: the token is read-only (\cmd{permissions: contents: read}),
+actions are pinned to a commit SHA, checkout does not persist credentials, the gitleaks
+binary is checked against a pinned SHA-256, the trigger is \code{pull_request} rather than
+\code{pull_request_target}, and every job has a timeout. The required checks are bound to the
+GitHub Actions app, so only a workflow run can satisfy them, and they are strict: the branch
+must contain the latest \code{main}, so CI always ran on the code that will land.
+
+The \code{web} job runs in \code{web/}: \cmd{npm ci}, the stale-types check
+\cmd{npm run api:check}, ESLint, Prettier, TypeScript, Vitest and \cmd{vite build}. It runs on
+every pull request but is not a required check yet. The Playwright tests need the whole
+Compose stack and run only on a developer's machine.
+
+\subsection{Milestones, issues and pull requests}
+
+The plan in \code{docs/plan/issues.json} has seven milestones and 64 issues. G0 to G5 are
+the phases of the project, from ``Everyone runs the stack'' to ``Submission''; UI is the web
+client, ``Internal web client for the team and the demo; not graded''.
+\Cref{tab:milestones} gives each with its planned due date, its issue count and the date its
+last pull request merged; the progress report shows the same data as a Gantt chart and
+explains each gap.
+
+\begin{table}[htbp]
+  \centering
+  \caption[Milestones: planned and actual]{Milestones: planned due date
+    (\texttt{issues.json}) and actual date, the merge date of the last pull request that
+    closed one of its issues (\texttt{git log} on \texttt{main}).}
+  \label{tab:milestones}
+  \small
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X r l l@{}}
+    \toprule
+    Milestone & Goal & Issues & Planned & Actual (last PR) \\
+    \midrule
+    G0 & P0 Setup: everyone runs the stack                          & 8  & 2026-10-14 & 2026-10-19 (\#79) \\
+    G1 & P1 Foundations: auth, sources, audit and schemas merged    & 13 & 2026-10-24 & 2026-11-24 (\#104) \\
+    G2 & P2 Core features: core endpoints merged                    & 17 & 2026-11-07 & 2026-11-29 (\#115) \\
+    G3 & P3 Integration and freeze: feature freeze                  & 8  & 2026-11-14 & 2026-11-29 (\#115) \\
+    G4 & P4 Performance and security: perf report, security review & 7  & 2026-11-24 & 2026-11-29 (\#115) \\
+    G5 & P5 Docs and submission: submission                        & 7  & 2026-12-01 & 2026-11-30 (\#117) \\
+    UI & Internal web client for the team and the demo              & 4  & 2026-11-28 & 2026-12-01 (\#118) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The counts come from two places. From the repository: 64 planned issues in
+\code{issues.json}, and 46 commits on \code{main} (\cmd{git log --first-parent}), of which 43
+are squash-merged pull requests. From GitHub (\cmd{gh issue list}, \cmd{gh pr list}, read
+on 6 December 2026): all 64 issues are closed, 63 as completed and one as not planned
+(\#45, the profile cache, \cref{sec:profile-cache}); pull requests \#65 to \#121 are 57 in
+all, of which 43 were merged, 12 were closed without merging (11 Dependabot updates and
+\#110, replaced by \#111) and 2 Dependabot updates are open.
+
+\subsection{Releases}
+
+\begin{itemize}
+  \item \textbf{v1.0.0}, the API: tag \code{v1.0.0} on \code{e720813}, the merge of \#117
+        on 30 November 2026, published as a GitHub release the same day.
+  \item \textbf{v1.1.0}: the web client (\#118), the regional dataset (\#119) and these two
+        reports. The tag is set on the merge commit of the pull request that adds the
+        reports, and the release carries both PDFs as assets. The API is unchanged since
+        v1.0.0, so the root \code{package.json} stays at 1.0.0 and
+        \code{web/package.json} is 1.1.0.
+\end{itemize}
+
+\subsection{Where the documentation lives}
+
+The repository is the project's wiki. The GitHub wiki feature is switched on but holds no
+pages; everything is Markdown next to the code, reviewed in the same pull requests
+(\code{CONTEXT.md}, ``Documentation (part of done)''):
+
+\begin{itemize}
+  \item \code{README.md}: what the system is, scope, architecture in one diagram, getting
+        started, links to everything else;
+  \item \code{docs/}: 18 topic documents and an index (\code{docs/README.md}): architecture,
+        kernel, ERD, data model, database, API conventions, errors, security, data quality,
+        external API, performance, deployment, configuration, engineering decisions,
+        development, workflow, CI, tech stack;
+  \item \code{docs/adr/}: five architecture decision records and their rules; an accepted ADR
+        is never edited, a change is a new ADR that supersedes it;
+  \item a \code{README.md} in each of the nine modules, in \code{src/seed}, in
+        \code{web/} and in both \code{data/} folders;
+  \item \code{docs/api/}: the OpenAPI contract, the Postman collection and the Apidog notes;
+  \item \code{docs/report/}: the two reports, as PDFs and as \LaTeX{} sources.
+\end{itemize}
+
+\paragraph{Apidog and the Postman collection.}
+
+The Apidog workspace at \url{https://rjvxq23s60.apidog.io} is the public, read-only view of
+the API. It is built from \code{openapi.json} and from the Postman collection
+\code{docs/api/qaryati.postman_collection.json}, so it never becomes a second source of
+truth (\code{docs/api/apidog.md}). The collection holds two folders. ``0 · Sign in'' registers
+a user, logs in as the seed editor, reads \cmd{/auth/me}, refreshes and searches, saving the
+tokens and ids in collection variables. ``Errors'' sends one request per error code and
+checks the status and the \code{code} field: a page size of 500, \cmd{/auth/me} without a
+token, a wrong password, the audit log as an editor, an unknown slug, a taken slug, a
+\code{PATCH} without and with a stale \code{If-Match}, and an editor verifying their own
+claim. It runs against the seeded stack with one command:
+
+\begin{lstlisting}[language=bash, numbers=none]
+npx --yes newman@6 run docs/api/qaryati.postman_collection.json
+\end{lstlisting}
+
+The Apidog web app cannot call an API running on the reader's own machine from the browser, because the
+API sends CORS headers only to the origins in \code{CORS_ORIGINS}. The team kept that
+behaviour and documented the desktop app, the browser extension and newman as the ways to
+run the requests.

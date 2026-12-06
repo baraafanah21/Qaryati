@@ -1,0 +1,149 @@
+% Qaryati: progress report.
+% Build: latexmk -pdf main.tex
+% Every number comes from docs/plan/issues.json, git log on main (a6d1b7b) or gh (read-only);
+% generated/build-data.py makes the tables. Facts are listed in ../final/facts.md.
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------- layout and fonts
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{textcomp}
+\usepackage{amssymb}
+\usepackage[hyphens]{url}
+
+% ---------------------------------------------------------------- palette (figures only)
+% Colour-blind safe (Okabe-Ito based); every figure also uses labels or line
+% styles, so it reads in greyscale print.
+\usepackage{xcolor}
+\definecolor{cBlue}{HTML}{0072B2}   % primary element of a figure
+\definecolor{cOrange}{HTML}{E69F00} % second series / external systems
+\definecolor{cGreen}{HTML}{009E73}  % success, verified, "after"
+\definecolor{cRed}{HTML}{D55E00}    % errors, rejected, "before"
+\definecolor{cPurple}{HTML}{CC79A7} % security, auth
+\definecolor{cSky}{HTML}{56B4E9}    % data stores
+\definecolor{cGrey}{HTML}{6B6B6B}   % context, secondary text
+
+% ---------------------------------------------------------------- figures
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes,fit,calc,backgrounds,patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% Shared TikZ styles, so every figure uses one vocabulary.
+\tikzset{
+  >={Stealth[length=2.2mm]},
+  every picture/.style={font=\small},
+  box/.style={draw=cBlue, fill=cBlue!12, thick, rounded corners=2pt, align=center,
+              inner sep=4pt, minimum height=8mm},
+  ctx/.style={draw=cGrey, fill=cGrey!10, thick, rounded corners=2pt, align=center,
+              inner sep=4pt, minimum height=8mm},
+  store/.style={draw=cSky!80!black, fill=cSky!15, thick, cylinder, shape border rotate=90,
+                aspect=0.18, align=center, inner sep=3pt, minimum height=11mm},
+  ext/.style={draw=cOrange!90!black, fill=cOrange!15, thick, rounded corners=6pt,
+              align=center, inner sep=4pt, minimum height=8mm, dashed},
+  sec/.style={draw=cPurple!90!black, fill=cPurple!15, thick, rounded corners=2pt,
+              align=center, inner sep=4pt, minimum height=8mm},
+  ok/.style={draw=cGreen!90!black, fill=cGreen!15, thick, rounded corners=2pt,
+             align=center, inner sep=4pt, minimum height=8mm},
+  bad/.style={draw=cRed, fill=cRed!12, thick, rounded corners=2pt, align=center,
+              inner sep=4pt, minimum height=8mm},
+  dep/.style={->, thick, draw=cBlue!80!black},
+  impl/.style={->, thick, dashed, draw=cGrey},
+  note/.style={font=\small, text=cGrey, align=left},
+  lbl/.style={font=\small, fill=white, inner sep=1.5pt},
+}
+
+% ---------------------------------------------------------------- code listings
+\usepackage{listings}
+\lstdefinelanguage{TypeScript}{
+  morekeywords={abstract,as,async,await,boolean,break,case,catch,class,const,constructor,
+    continue,default,else,enum,export,extends,false,finally,for,from,function,get,if,
+    implements,import,in,instanceof,interface,let,new,null,number,private,protected,
+    public,readonly,return,set,static,string,super,switch,this,throw,true,try,type,
+    typeof,undefined,var,void,while},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]",
+  morestring=[b]`,
+}
+\lstdefinelanguage{JSON}{
+  morestring=[b]",
+  literate={:}{{{\color{cGrey}:}}}1 {,}{{{\color{cGrey},}}}1,
+}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{cBlue!80!black}\bfseries,
+  commentstyle=\color{cGrey}\itshape,
+  stringstyle=\color{cGreen!60!black},
+  numbers=left, numberstyle=\tiny\color{cGrey}, numbersep=6pt,
+  frame=lines, framerule=0.4pt, rulecolor=\color{black!30},
+  backgroundcolor=\color{black!3},
+  xleftmargin=1.5em, framexleftmargin=1.5em,
+  breaklines=true, breakatwhitespace=true, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, tabsize=2, captionpos=b,
+}
+
+% ---------------------------------------------------------------- notes for the final edit
+% Black-on-grey boxes, so the draft stays black and white.
+\usepackage[color=black!8, bordercolor=black!60, linecolor=black!60, textsize=footnotesize]{todonotes}
+\setlength{\marginparwidth}{2.2cm}
+% A one-line note that fits in a table cell (also listed in the list of open items).
+% \todoprop{feature}: the proposal check of section 7, listed with the feature's name.
+\newcommand{\todoprop}[1]{\fcolorbox{black!60}{black!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright\footnotesize confirm not in the proposal}}\addcontentsline{tdo}{todo}{Confirm not in the proposal: #1}}
+\newcommand{\todocell}[1]{\fcolorbox{black!60}{black!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright\footnotesize #1}}\addcontentsline{tdo}{todo}{#1}}
+
+% ---------------------------------------------------------------- links and references
+\usepackage{needspace}
+\usepackage{etoolbox}
+% No heading alone at the bottom of a page.
+\pretocmd{\section}{\needspace{8\baselineskip}}{}{}
+\pretocmd{\subsection}{\needspace{6\baselineskip}}{}{}
+\usepackage{pgfgantt}
+\usepackage[colorlinks=true, linktoc=page, linkcolor=cBlue!70!black, citecolor=cBlue!70!black,
+            urlcolor=cBlue!70!black,
+            pdfauthor={Baraa Afanah, Ali Khalil, Hamam Baniowda, Momen Aydi, Yahya Kanaan},
+            pdftitle={Qaryati: progress report},
+            pdfsubject={Advanced Software Engineering (10636512), An-Najah National University},
+            pdfkeywords={Qaryati, Palestinian villages, provenance, claims, NestJS, PostgreSQL}]{hyperref}
+\usepackage[open, openlevel=1, numbered]{bookmark}
+\usepackage[capitalise,noabbrev]{cleveref}
+\crefname{lstlisting}{Listing}{Listings}
+\Crefname{lstlisting}{Listing}{Listings}
+
+% Identifiers, paths and endpoints: monospace that may break at / . _ - :
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\do\_\do\-\do\:\do\{\do\}\do\|}
+\makeatother
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\Urlmuskip=0mu plus 0.3mu
+% Code with spaces (url-based \code drops spaces): plain \texttt, escape _ { } by hand.
+\newcommand{\cmd}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{2.5em}
+
+% Headings in sentence case, black.
+\setcounter{tocdepth}{2}
+\captionsetup{font=small, labelfont=bf, width=0.95\textwidth}
+\captionsetup[sub]{font=small}
+\setlist{itemsep=2pt, topsep=4pt}
+\renewcommand{\arraystretch}{1.15}
+
+% LaTeX logo at the bottom right of every page after the cover.
+\newif\ifpagelogo
+\AddToHook{shipout/foreground}{%
+  \ifpagelogo
+    \put(\paperwidth-2.5cm,-\paperheight+1.2cm){\makebox[0pt][r]{\normalsize\LaTeX}}%
+  \fi}
+

@@ -1,0 +1,75 @@
+% Overview ERD: all 21 tables and every foreign key, grouped by owning module.
+% Drawn from pg_constraint of a database built from migrations/0000 to 0025 (facts.md).
+\begin{tikzpicture}[
+    tb/.style={draw=cBlue, fill=cBlue!10, thick, rounded corners=1.5pt, font=\scriptsize\ttfamily,
+               inner sep=2.5pt, minimum height=5.5mm, align=center},
+    ft/.style={draw=cGreen!80!black, fill=cGreen!10, thick, rounded corners=1.5pt,
+               font=\scriptsize\ttfamily, inner sep=2pt, minimum height=5mm, minimum width=3.0cm},
+    lone/.style={draw=cGrey, fill=cGrey!10, thick, dashed, rounded corners=1.5pt,
+                 font=\scriptsize\ttfamily, inner sep=2.5pt, minimum height=5.5mm},
+    grp/.style={draw=cGrey!60, rounded corners=4pt, inner sep=5pt},
+    glbl/.style={font=\scriptsize\sffamily\bfseries, text=cGrey, inner sep=1pt},
+    fk/.style={->, thick, draw=cBlue!80!black},
+    cas/.style={->, very thick, draw=cGreen!70!black},
+    col/.style={font=\tiny\ttfamily, fill=white, inner sep=1pt},
+  ]
+  % ---------------------------------------------------------------- top row
+  \node[tb] (rt) at (1.3, 8.6) {refresh\_token};
+  \node[tb] (ua) at (5.5, 8.6) {user\_account};
+  \node[tb] (src) at (11.0, 8.6) {source};
+  \node[lone] (ae) at (17.6, 8.6) {audit\_entry};
+  % ---------------------------------------------------------------- middle row
+  \node[tb] (au) at (1.3, 5.6) {admin\_unit};
+  \node[tb] (vil) at (5.5, 5.6) {village};
+  \node[tb, minimum width=2.2cm, fill=cBlue!20] (cl) at (11.0, 5.6) {claim};
+  \node[tb] (pr) at (17.6, 5.6) {product};
+  % ---------------------------------------------------------------- fact tables
+  \node[ft] (vaff) at (1.3, 3.1) {village\_affiliation};
+  \node[ft] (vrel) at (4.7, 3.1) {village\_relation};
+  \node[ft] (vnam) at (1.3, 2.3) {village\_name};
+  \node[ft] (vori) at (4.7, 2.3) {name\_origin};
+  \node[ft] (vloc) at (1.3, 1.5) {village\_location};
+  \node[ft] (vmea) at (4.7, 1.5) {village\_measure};
+  \node[ft] (pop) at (8.0, 2.3) {population\_record};
+  \node[ft] (hov) at (11.3, 2.7) {history\_overview};
+  \node[ft] (hev) at (14.4, 2.7) {historical\_event};
+  \node[ft] (lmk) at (11.3, 1.9) {landmark};
+  \node[ft] (cul) at (14.4, 1.9) {cultural\_item};
+  \node[ft] (vpr) at (17.8, 2.7) {village\_product};
+  \node[ft] (fac) at (17.8, 1.9) {facility};
+  % ---------------------------------------------------------------- module groups
+  \begin{scope}[on background layer]
+    \node[grp, fit=(rt)(ua)] (giam) {};
+    \node[glbl, anchor=south west] at (giam.north west) {iam};
+    \node[grp, fit=(src)(cl)] (gcur) {};
+    \node[glbl, anchor=south west] at (gcur.north west) {curation};
+    \node[grp, fit=(ae)] (gaud) {};
+    \node[glbl, anchor=south west] at (gaud.north west) {audit};
+    \node[grp, fit=(au)(vil)(vaff)(vloc)(vmea)] (gvil) {};
+    \node[glbl, anchor=north west] at (gvil.south west) {village (two tables and six fact tables)};
+    \node[grp, fit=(pop)] (gpop) {};
+    \node[glbl, anchor=north west] at (gpop.south west) {population};
+    \node[grp, fit=(hov)(cul)] (ghe) {};
+    \node[glbl, anchor=north west] at (ghe.south west) {heritage};
+    \node[grp, fit=(pr)(vpr)(fac)] (geco) {};
+    \node[glbl, anchor=north west] at (geco.south west) {economy};
+  \end{scope}
+  % ---------------------------------------------------------------- RESTRICT keys
+  \draw[fk] (rt) -- node[col, above] {user\_id} (ua);
+  \draw[fk] (rt.north) .. controls +(0.4,0.8) and +(-0.4,0.8) .. node[col, above] {replaced\_by\_id} (rt.north east);
+  \draw[fk] (au.north) .. controls +(0.4,0.8) and +(-0.4,0.8) .. node[col, above] {parent\_id} (au.north east);
+  \draw[fk] (vil) -- node[col, right] {created\_by} (ua);
+  \draw[fk] (src) -- node[col, above] {created\_by} (ua);
+  \draw[fk] (cl.north west) -- node[col, sloped, below] {created\_by, reviewed\_by} (ua.south east);
+  \draw[fk] (cl) -- node[col, right] {source\_id} (src);
+  \draw[fk] (cl) -- node[col, above] {village\_id} (vil);
+  \draw[fk] (cl.east) .. controls +(0.8,0.4) and +(0.8,-0.4) .. node[col, above right] {supersedes\_id} (cl.north east);
+  \draw[fk] (vaff) -- node[col, left] {admin\_unit\_id} (au);
+  \draw[fk] (vrel.north) -- node[col, right, pos=0.45] {related\_village\_id} (vil.south west);
+  \draw[fk] (vpr) -- node[col, right] {product\_id} (pr);
+  % ---------------------------------------------------------------- CASCADE keys (fact to claim)
+  \draw[cas] (gvil.east |- 0,3.1) -- (cl.south west);
+  \draw[cas] (gpop.north) -- ($(cl.south)+(-0.45,0)$);
+  \draw[cas] (ghe.north) -- ($(cl.south)+(0.45,0)$);
+  \draw[cas] (geco.west |- 0,3.1) -- (cl.south east);
+\end{tikzpicture}

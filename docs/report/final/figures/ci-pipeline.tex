@@ -1,0 +1,34 @@
+% CI pipeline (.github/workflows/ci.yml, docs/ci.md).
+\begin{tikzpicture}[
+    job/.style={box, minimum width=8.2cm, text width=7.9cm, minimum height=10mm,
+                align=left, inner sep=4pt},
+    opt/.style={job, draw=cGrey, fill=cGrey!8, dashed},
+    node distance=3mm,
+  ]
+  \node[ctx, text width=2.3cm, minimum height=2.2cm] (trig) at (0,-0.3)
+    {pull request,\\or push to\\\texttt{main}};
+
+  \node[job, anchor=north west] (q) at (2.4,4.3)
+    {\textbf{quality} (about 1 min; limit 10 min)\\Prettier, ESLint, TypeScript, dependency-cruiser,
+     \texttt{drizzle-kit check}, schema drift, OpenAPI drift, \texttt{k6 inspect}};
+  \node[job, below=of q] (u)
+    {\textbf{unit} (under 1 min; limit 10 min)\\Jest project \texttt{unit}};
+  \node[job, below=of u] (i)
+    {\textbf{integration} (2 to 3 min; limit 20 min)\\Jest \texttt{integration} and \texttt{e2e} on real PostGIS (Testcontainers)};
+  \node[sec, job, below=of i] (s)
+    {\textbf{secrets} (under 1 min; limit 10 min)\\gitleaks over the full Git history};
+  \node[job, below=of s] (d)
+    {\textbf{docker} (2 to 3 min; limit 15 min)\\build the image, \texttt{docker compose up}, health check, app role check};
+  \node[opt, below=of d] (w)
+    {\textbf{web} (about 1 min; limit 10 min; not required)\\API types check, ESLint, Prettier, TypeScript, Vitest, \texttt{vite build}};
+
+  \node[ok, text width=2.6cm, minimum height=2.2cm, anchor=west] (merge) at ($(q.east |- i)+(0.7,0)$)
+    {squash merge allowed: five checks green, branch up to date};
+
+  \foreach \j in {q,u,i,s,d} {
+    \draw[dep] (trig.east) -- ++(0.35,0) |- (\j.west);
+    \draw[dep] (\j.east) -- ++(0.35,0) |- (merge.west);
+  }
+  \draw[dep] (trig.east) -- ++(0.35,0) |- (w.west);
+  \draw[impl] (w.east) -- ++(0.35,0) node[right, font=\small, text=cGrey, align=left] {does not\\block};
+\end{tikzpicture}

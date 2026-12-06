@@ -1,0 +1,52 @@
+\section{How to run it on your machine}
+\label{app:running}
+
+The system has no public deployment; it runs on a developer's machine with Docker Compose.
+The commands come from the README, ``Getting started''. Prerequisites: Docker with Compose
+v2, Node.js 24 and Git, and free host ports 3000, 5432 and 6379 (or other ports set in
+\code{.env}). Every address in \cref{lst:local} that starts with \code{localhost} is the
+reader's own machine after these commands, not a public link.
+
+\begin{lstlisting}[language=bash, numbers=none, caption={Local commands: start, seed and try the system on your own machine.}, label={lst:local}]
+# 1. Start the stack
+git clone https://github.com/baraafanah21/Qaryati.git && cd Qaryati
+nvm use
+npm ci                 # exact dependency versions; also installs the Git hooks
+cp .env.example .env   # local configuration; already has CORS_ORIGINS=http://localhost:5173
+npm run keys:dev       # local JWT key pair in secrets/ (git-ignored)
+sudo chown 1000 secrets/jwt-private.pem  # Linux only, if the script asks
+docker compose up -d --build --wait      # PostGIS, Redis, migrations, API
+curl localhost:3000/api/v1/health/ready  # {"status":"ok","checks":{"database":"up","redis":"up"}}
+
+# 2. Seed
+npm run db:seed          # 15 sample villages and three accounts
+npm run db:seed:regions  # optional, about 3.5 min: 94 real villages (API with GEO_PROVIDER=nominatim)
+
+# 3. Try the API
+curl 'localhost:3000/api/v1/villages?q=battir'
+curl localhost:3000/api/v1/villages/battir/profile
+curl localhost:3000/api/v1/products
+
+# 4. The web client, next to the stack (web/README.md)
+cd web && npm ci && npm run dev   # then open localhost:5173 in a browser
+\end{lstlisting}
+
+The seed creates three accounts that share the password \code{qaryati-seed-password}
+(development only): \code{seed-author@qaryati.test} (contributor),
+\code{seed-editor@qaryati.test} (editor) and \code{seed-admin@qaryati.test} (administrator).
+The regional seed needs the API started with the real geocoder, for example
+\cmd{GEO\_PROVIDER=nominatim GEO\_USER\_AGENT='Qaryati/1.0 (university project)' docker compose up -d --build --wait}
+(\code{src/seed/README.md}).
+
+The tests start their own containers, so Docker must be running. The same checks as CI:
+
+\begin{lstlisting}[language=bash, numbers=none, caption={Local commands: the checks CI runs.}, label={lst:checks-local}]
+npm run format:check && npm run lint && npm run typecheck && npm run depcruise
+npm run db:check && npm run db:drift && npm run openapi:check
+npm run test:unit && npm run test:int && npm run test:e2e
+cd web && npm ci && npm run api:check && npm run lint && npm run format:check \
+  && npm run typecheck && npm test && npm run build
+\end{lstlisting}
+
+\cmd{docker compose down} stops the stack and keeps the data; \cmd{docker compose down -v}
+also deletes the database volume.

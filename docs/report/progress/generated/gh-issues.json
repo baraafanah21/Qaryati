@@ -1,0 +1,898 @@
+[
+  {
+    "closedAt": "2026-11-30T22:16:25Z",
+    "createdAt": "2026-10-11T19:44:12Z",
+    "milestone": {
+      "number": 7,
+      "title": "UI",
+      "description": "Internal web client for the team and the demo; not graded",
+      "dueOn": "2026-11-28T00:00:00Z"
+    },
+    "number": 64,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Login and editor curation queue (optional)"
+  },
+  {
+    "closedAt": "2026-11-30T22:16:24Z",
+    "createdAt": "2026-10-11T19:44:09Z",
+    "milestone": {
+      "number": 7,
+      "title": "UI",
+      "description": "Internal web client for the team and the demo; not graded",
+      "dueOn": "2026-11-28T00:00:00Z"
+    },
+    "number": 63,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Village profile page"
+  },
+  {
+    "closedAt": "2026-11-30T22:16:22Z",
+    "createdAt": "2026-10-11T19:44:06Z",
+    "milestone": {
+      "number": 7,
+      "title": "UI",
+      "description": "Internal web client for the team and the demo; not graded",
+      "dueOn": "2026-11-28T00:00:00Z"
+    },
+    "number": 62,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Village search page"
+  },
+  {
+    "closedAt": "2026-11-30T22:16:22Z",
+    "createdAt": "2026-10-11T19:44:03Z",
+    "milestone": {
+      "number": 7,
+      "title": "UI",
+      "description": "Internal web client for the team and the demo; not graded",
+      "dueOn": "2026-11-28T00:00:00Z"
+    },
+    "number": 61,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Web app scaffold"
+  },
+  {
+    "closedAt": "2026-11-30T20:57:17Z",
+    "createdAt": "2026-10-11T19:44:00Z",
+    "milestone": {
+      "number": 6,
+      "title": "G5",
+      "description": "P5 Docs and submission: Submission",
+      "dueOn": "2026-12-01T00:00:00Z"
+    },
+    "number": 60,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Tag v1.0.0 and submit"
+  },
+  {
+    "closedAt": "2026-11-29T21:27:03Z",
+    "createdAt": "2026-10-11T19:43:57Z",
+    "milestone": {
+      "number": 6,
+      "title": "G5",
+      "description": "P5 Docs and submission: Submission",
+      "dueOn": "2026-12-01T00:00:00Z"
+    },
+    "number": 59,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "README assembly and clean-machine test"
+  },
+  {
+    "closedAt": "2026-11-30T20:54:48Z",
+    "createdAt": "2026-10-11T19:43:53Z",
+    "milestone": {
+      "number": 6,
+      "title": "G5",
+      "description": "P5 Docs and submission: Submission",
+      "dueOn": "2026-12-01T00:00:00Z"
+    },
+    "number": 58,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Apidog workspace"
+  },
+  {
+    "closedAt": "2026-11-29T21:27:03Z",
+    "createdAt": "2026-10-11T19:43:50Z",
+    "milestone": {
+      "number": 6,
+      "title": "G5",
+      "description": "P5 Docs and submission: Submission",
+      "dueOn": "2026-12-01T00:00:00Z"
+    },
+    "number": 57,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Docs: external API integration"
+  },
+  {
+    "closedAt": "2026-11-29T21:27:02Z",
+    "createdAt": "2026-10-11T19:43:46Z",
+    "milestone": {
+      "number": 6,
+      "title": "G5",
+      "description": "P5 Docs and submission: Submission",
+      "dueOn": "2026-12-01T00:00:00Z"
+    },
+    "number": 56,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Docs: data quality, provenance and audit"
+  },
+  {
+    "closedAt": "2026-11-29T21:27:02Z",
+    "createdAt": "2026-10-11T19:43:43Z",
+    "milestone": {
+      "number": 6,
+      "title": "G5",
+      "description": "P5 Docs and submission: Submission",
+      "dueOn": "2026-12-01T00:00:00Z"
+    },
+    "number": 55,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Docs: ERD and data-modeling decisions"
+  },
+  {
+    "closedAt": "2026-11-29T21:27:01Z",
+    "createdAt": "2026-10-11T19:43:40Z",
+    "milestone": {
+      "number": 6,
+      "title": "G5",
+      "description": "P5 Docs and submission: Submission",
+      "dueOn": "2026-12-01T00:00:00Z"
+    },
+    "number": 54,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Docs: authentication, authorization and security"
+  },
+  {
+    "closedAt": "2026-11-25T17:01:32Z",
+    "createdAt": "2026-10-11T19:43:36Z",
+    "milestone": {
+      "number": 5,
+      "title": "G4",
+      "description": "P4 Performance and security: Perf report and security review",
+      "dueOn": "2026-11-24T00:00:00Z"
+    },
+    "number": 53,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Performance report"
+  },
+  {
+    "closedAt": "2026-11-29T21:27:00Z",
+    "createdAt": "2026-10-11T19:43:33Z",
+    "milestone": {
+      "number": 5,
+      "title": "G4",
+      "description": "P4 Performance and security: Perf report and security review",
+      "dueOn": "2026-11-24T00:00:00Z"
+    },
+    "number": 52,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Security review"
+  },
+  {
+    "closedAt": "2026-11-25T17:01:31Z",
+    "createdAt": "2026-10-11T19:43:29Z",
+    "milestone": {
+      "number": 5,
+      "title": "G4",
+      "description": "P4 Performance and security: Perf report and security review",
+      "dueOn": "2026-11-24T00:00:00Z"
+    },
+    "number": 51,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Write-path bottleneck analysis"
+  },
+  {
+    "closedAt": "2026-11-25T17:01:31Z",
+    "createdAt": "2026-10-11T19:43:26Z",
+    "milestone": {
+      "number": 5,
+      "title": "G4",
+      "description": "P4 Performance and security: Perf report and security review",
+      "dueOn": "2026-11-24T00:00:00Z"
+    },
+    "number": 50,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Read-path bottleneck: evidence and one optimization"
+  },
+  {
+    "closedAt": "2026-11-25T09:37:33Z",
+    "createdAt": "2026-10-11T19:43:23Z",
+    "milestone": {
+      "number": 5,
+      "title": "G4",
+      "description": "P4 Performance and security: Perf report and security review",
+      "dueOn": "2026-11-24T00:00:00Z"
+    },
+    "number": 49,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Performance observability for k6 runs"
+  },
+  {
+    "closedAt": "2026-11-25T09:37:32Z",
+    "createdAt": "2026-10-11T19:43:19Z",
+    "milestone": {
+      "number": 5,
+      "title": "G4",
+      "description": "P4 Performance and security: Perf report and security review",
+      "dueOn": "2026-11-24T00:00:00Z"
+    },
+    "number": 48,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Write-oriented k6 scenario"
+  },
+  {
+    "closedAt": "2026-11-25T09:37:31Z",
+    "createdAt": "2026-10-11T19:43:16Z",
+    "milestone": {
+      "number": 5,
+      "title": "G4",
+      "description": "P4 Performance and security: Perf report and security review",
+      "dueOn": "2026-11-24T00:00:00Z"
+    },
+    "number": 47,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Perf seed and read-heavy k6 scenario"
+  },
+  {
+    "closedAt": "2026-11-29T21:27:00Z",
+    "createdAt": "2026-10-11T19:43:13Z",
+    "milestone": {
+      "number": 4,
+      "title": "G3",
+      "description": "P3 Integration and freeze: Feature freeze",
+      "dueOn": "2026-11-14T00:00:00Z"
+    },
+    "number": 46,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "ADR-005 geocoding integration"
+  },
+  {
+    "closedAt": "2026-11-30T20:54:54Z",
+    "createdAt": "2026-10-11T19:43:09Z",
+    "milestone": {
+      "number": 4,
+      "title": "G3",
+      "description": "P3 Integration and freeze: Feature freeze",
+      "dueOn": "2026-11-14T00:00:00Z"
+    },
+    "number": 45,
+    "state": "CLOSED",
+    "stateReason": "NOT_PLANNED",
+    "title": "Village details cache in the profile module and ADR-006"
+  },
+  {
+    "closedAt": "2026-11-24T14:53:17Z",
+    "createdAt": "2026-10-11T19:43:06Z",
+    "milestone": {
+      "number": 4,
+      "title": "G3",
+      "description": "P3 Integration and freeze: Feature freeze",
+      "dueOn": "2026-11-14T00:00:00Z"
+    },
+    "number": 44,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Audit read APIs"
+  },
+  {
+    "closedAt": "2026-11-24T22:04:51Z",
+    "createdAt": "2026-10-11T19:43:03Z",
+    "milestone": {
+      "number": 4,
+      "title": "G3",
+      "description": "P3 Integration and freeze: Feature freeze",
+      "dueOn": "2026-11-14T00:00:00Z"
+    },
+    "number": 43,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Health checks, metrics and production Dockerfile"
+  },
+  {
+    "closedAt": "2026-11-24T22:04:49Z",
+    "createdAt": "2026-10-11T19:42:59Z",
+    "milestone": {
+      "number": 4,
+      "title": "G3",
+      "description": "P3 Integration and freeze: Feature freeze",
+      "dueOn": "2026-11-14T00:00:00Z"
+    },
+    "number": 42,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Security configuration"
+  },
+  {
+    "closedAt": "2026-11-24T23:35:46Z",
+    "createdAt": "2026-10-11T19:42:56Z",
+    "milestone": {
+      "number": 4,
+      "title": "G3",
+      "description": "P3 Integration and freeze: Feature freeze",
+      "dueOn": "2026-11-14T00:00:00Z"
+    },
+    "number": 41,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Geocoding queue, suggestions and accept flow"
+  },
+  {
+    "closedAt": "2026-11-24T10:30:33Z",
+    "createdAt": "2026-10-11T19:42:53Z",
+    "milestone": {
+      "number": 4,
+      "title": "G3",
+      "description": "P3 Integration and freeze: Feature freeze",
+      "dueOn": "2026-11-14T00:00:00Z"
+    },
+    "number": 40,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Conflict detection and curation queue"
+  },
+  {
+    "closedAt": "2026-11-24T14:53:16Z",
+    "createdAt": "2026-10-11T19:42:49Z",
+    "milestone": {
+      "number": 4,
+      "title": "G3",
+      "description": "P3 Integration and freeze: Feature freeze",
+      "dueOn": "2026-11-14T00:00:00Z"
+    },
+    "number": 39,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Village publish/archive, details page and completeness (profile module)"
+  },
+  {
+    "closedAt": "2026-11-25T09:37:31Z",
+    "createdAt": "2026-10-11T19:42:46Z",
+    "milestone": {
+      "number": 3,
+      "title": "G2",
+      "description": "P2 Core features: Core endpoints merged",
+      "dueOn": "2026-11-07T00:00:00Z"
+    },
+    "number": 38,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Development seed with sample villages and sources"
+  },
+  {
+    "closedAt": "2026-11-24T23:35:46Z",
+    "createdAt": "2026-10-11T19:42:43Z",
+    "milestone": {
+      "number": 3,
+      "title": "G2",
+      "description": "P2 Core features: Core endpoints merged",
+      "dueOn": "2026-11-07T00:00:00Z"
+    },
+    "number": 37,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Geocoding resilience and cache"
+  },
+  {
+    "closedAt": "2026-11-24T13:41:21Z",
+    "createdAt": "2026-10-11T19:42:40Z",
+    "milestone": {
+      "number": 3,
+      "title": "G2",
+      "description": "P2 Core features: Core endpoints merged",
+      "dueOn": "2026-11-07T00:00:00Z"
+    },
+    "number": 36,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Products and facilities endpoints"
+  },
+  {
+    "closedAt": "2026-11-24T10:30:33Z",
+    "createdAt": "2026-10-11T19:42:36Z",
+    "milestone": {
+      "number": 3,
+      "title": "G2",
+      "description": "P2 Core features: Core endpoints merged",
+      "dueOn": "2026-11-07T00:00:00Z"
+    },
+    "number": 35,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Verification workflow for all claims"
+  },
+  {
+    "closedAt": "2026-11-24T11:17:25Z",
+    "createdAt": "2026-10-11T19:42:33Z",
+    "milestone": {
+      "number": 3,
+      "title": "G2",
+      "description": "P2 Core features: Core endpoints merged",
+      "dueOn": "2026-11-07T00:00:00Z"
+    },
+    "number": 34,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Location, nearby villages and relations"
+  },
+  {
+    "closedAt": "2026-11-24T12:24:46Z",
+    "createdAt": "2026-10-11T19:42:30Z",
+    "milestone": {
+      "number": 3,
+      "title": "G2",
+      "description": "P2 Core features: Core endpoints merged",
+      "dueOn": "2026-11-07T00:00:00Z"
+    },
+    "number": 33,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Population history and statistics"
+  },
+  {
+    "closedAt": "2026-11-24T22:04:50Z",
+    "createdAt": "2026-10-11T19:42:26Z",
+    "milestone": {
+      "number": 3,
+      "title": "G2",
+      "description": "P2 Core features: Core endpoints merged",
+      "dueOn": "2026-11-07T00:00:00Z"
+    },
+    "number": 32,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "User administration"
+  },
+  {
+    "closedAt": "2026-11-24T13:05:43Z",
+    "createdAt": "2026-10-11T19:42:23Z",
+    "milestone": {
+      "number": 3,
+      "title": "G2",
+      "description": "P2 Core features: Core endpoints merged",
+      "dueOn": "2026-11-07T00:00:00Z"
+    },
+    "number": 31,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Landmarks and cultural items"
+  },
+  {
+    "closedAt": "2026-11-24T11:56:51Z",
+    "createdAt": "2026-10-11T19:42:19Z",
+    "milestone": {
+      "number": 3,
+      "title": "G2",
+      "description": "P2 Core features: Core endpoints merged",
+      "dueOn": "2026-11-07T00:00:00Z"
+    },
+    "number": 30,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Search, filter, sort and paginate villages"
+  },
+  {
+    "closedAt": "2026-11-29T21:27:00Z",
+    "createdAt": "2026-10-11T19:42:16Z",
+    "milestone": {
+      "number": 3,
+      "title": "G2",
+      "description": "P2 Core features: Core endpoints merged",
+      "dueOn": "2026-11-07T00:00:00Z"
+    },
+    "number": 29,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "ADR-004 token design"
+  },
+  {
+    "closedAt": "2026-11-24T12:24:45Z",
+    "createdAt": "2026-10-11T19:42:12Z",
+    "milestone": {
+      "number": 3,
+      "title": "G2",
+      "description": "P2 Core features: Core endpoints merged",
+      "dueOn": "2026-11-07T00:00:00Z"
+    },
+    "number": 28,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Population records with consistency rules"
+  },
+  {
+    "closedAt": "2026-11-24T11:17:24Z",
+    "createdAt": "2026-10-11T19:42:09Z",
+    "milestone": {
+      "number": 3,
+      "title": "G2",
+      "description": "P2 Core features: Core endpoints merged",
+      "dueOn": "2026-11-07T00:00:00Z"
+    },
+    "number": 27,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Village names and name origins"
+  },
+  {
+    "closedAt": "2026-10-30T23:06:45Z",
+    "createdAt": "2026-10-11T19:42:06Z",
+    "milestone": {
+      "number": 3,
+      "title": "G2",
+      "description": "P2 Core features: Core endpoints merged",
+      "dueOn": "2026-11-07T00:00:00Z"
+    },
+    "number": 26,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "ADR-003 claims model"
+  },
+  {
+    "closedAt": "2026-11-24T22:04:49Z",
+    "createdAt": "2026-10-11T19:42:02Z",
+    "milestone": {
+      "number": 3,
+      "title": "G2",
+      "description": "P2 Core features: Core endpoints merged",
+      "dueOn": "2026-11-07T00:00:00Z"
+    },
+    "number": 25,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Rate limiting and account lockout"
+  },
+  {
+    "closedAt": "2026-11-24T13:05:42Z",
+    "createdAt": "2026-10-11T19:41:59Z",
+    "milestone": {
+      "number": 3,
+      "title": "G2",
+      "description": "P2 Core features: Core endpoints merged",
+      "dueOn": "2026-11-07T00:00:00Z"
+    },
+    "number": 24,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "History overview and historical events"
+  },
+  {
+    "closedAt": "2026-11-18T21:41:29Z",
+    "createdAt": "2026-10-11T19:41:56Z",
+    "milestone": {
+      "number": 3,
+      "title": "G2",
+      "description": "P2 Core features: Core endpoints merged",
+      "dueOn": "2026-11-07T00:00:00Z"
+    },
+    "number": 23,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Village create, read, update and delete"
+  },
+  {
+    "closedAt": "2026-11-24T13:41:21Z",
+    "createdAt": "2026-10-11T19:41:52Z",
+    "milestone": {
+      "number": 3,
+      "title": "G2",
+      "description": "P2 Core features: Core endpoints merged",
+      "dueOn": "2026-11-07T00:00:00Z"
+    },
+    "number": 22,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Economy schema and products seed"
+  },
+  {
+    "closedAt": "2026-11-24T15:25:23Z",
+    "createdAt": "2026-10-11T19:41:49Z",
+    "milestone": {
+      "number": 2,
+      "title": "G1",
+      "description": "P1 Foundations: Auth, sources, audit and schemas merged",
+      "dueOn": "2026-10-24T00:00:00Z"
+    },
+    "number": 21,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Geocoding port with Nominatim and stub adapters"
+  },
+  {
+    "closedAt": "2026-11-18T01:23:49Z",
+    "createdAt": "2026-10-11T19:41:45Z",
+    "milestone": {
+      "number": 2,
+      "title": "G1",
+      "description": "P1 Foundations: Auth, sources, audit and schemas merged",
+      "dueOn": "2026-10-24T00:00:00Z"
+    },
+    "number": 20,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Audit module"
+  },
+  {
+    "closedAt": "2026-11-18T21:41:28Z",
+    "createdAt": "2026-10-11T19:41:42Z",
+    "milestone": {
+      "number": 2,
+      "title": "G1",
+      "description": "P1 Foundations: Auth, sources, audit and schemas merged",
+      "dueOn": "2026-10-24T00:00:00Z"
+    },
+    "number": 19,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Administrative units seed and GET /admin-units"
+  },
+  {
+    "closedAt": "2026-11-18T12:46:50Z",
+    "createdAt": "2026-10-11T19:41:39Z",
+    "milestone": {
+      "number": 2,
+      "title": "G1",
+      "description": "P1 Foundations: Auth, sources, audit and schemas merged",
+      "dueOn": "2026-10-24T00:00:00Z"
+    },
+    "number": 18,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Refresh-token rotation, logout and /auth/me"
+  },
+  {
+    "closedAt": "2026-11-24T13:05:42Z",
+    "createdAt": "2026-10-11T19:41:35Z",
+    "milestone": {
+      "number": 2,
+      "title": "G1",
+      "description": "P1 Foundations: Auth, sources, audit and schemas merged",
+      "dueOn": "2026-10-24T00:00:00Z"
+    },
+    "number": 17,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Heritage schema and migration"
+  },
+  {
+    "closedAt": "2026-11-03T18:26:58Z",
+    "createdAt": "2026-10-11T19:41:32Z",
+    "milestone": {
+      "number": 2,
+      "title": "G1",
+      "description": "P1 Foundations: Auth, sources, audit and schemas merged",
+      "dueOn": "2026-10-24T00:00:00Z"
+    },
+    "number": 16,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Claim table, ClaimWriter and claim rules"
+  },
+  {
+    "closedAt": "2026-10-28T16:26:01Z",
+    "createdAt": "2026-10-11T19:41:28Z",
+    "milestone": {
+      "number": 2,
+      "title": "G1",
+      "description": "P1 Foundations: Auth, sources, audit and schemas merged",
+      "dueOn": "2026-10-24T00:00:00Z"
+    },
+    "number": 15,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Village schema and migration"
+  },
+  {
+    "closedAt": "2026-10-25T21:46:28Z",
+    "createdAt": "2026-10-11T19:41:25Z",
+    "milestone": {
+      "number": 2,
+      "title": "G1",
+      "description": "P1 Foundations: Auth, sources, audit and schemas merged",
+      "dueOn": "2026-10-24T00:00:00Z"
+    },
+    "number": 14,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "User accounts: register and login"
+  },
+  {
+    "closedAt": "2026-10-31T16:37:59Z",
+    "createdAt": "2026-10-11T19:41:21Z",
+    "milestone": {
+      "number": 2,
+      "title": "G1",
+      "description": "P1 Foundations: Auth, sources, audit and schemas merged",
+      "dueOn": "2026-10-24T00:00:00Z"
+    },
+    "number": 13,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Sources module"
+  },
+  {
+    "closedAt": "2026-10-26T18:25:34Z",
+    "createdAt": "2026-10-11T19:41:18Z",
+    "milestone": {
+      "number": 2,
+      "title": "G1",
+      "description": "P1 Foundations: Auth, sources, audit and schemas merged",
+      "dueOn": "2026-10-24T00:00:00Z"
+    },
+    "number": 12,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "NameNormalizer for Arabic and Latin names"
+  },
+  {
+    "closedAt": "2026-10-24T12:19:01Z",
+    "createdAt": "2026-10-11T19:41:15Z",
+    "milestone": {
+      "number": 2,
+      "title": "G1",
+      "description": "P1 Foundations: Auth, sources, audit and schemas merged",
+      "dueOn": "2026-10-24T00:00:00Z"
+    },
+    "number": 11,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "ADR-001 architecture and ADR-002 stack"
+  },
+  {
+    "closedAt": "2026-10-24T17:10:02Z",
+    "createdAt": "2026-10-11T19:41:11Z",
+    "milestone": {
+      "number": 2,
+      "title": "G1",
+      "description": "P1 Foundations: Auth, sources, audit and schemas merged",
+      "dueOn": "2026-10-24T00:00:00Z"
+    },
+    "number": 10,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "JWT guards, roles and current user"
+  },
+  {
+    "closedAt": "2026-10-18T16:19:27Z",
+    "createdAt": "2026-10-11T19:41:08Z",
+    "milestone": {
+      "number": 2,
+      "title": "G1",
+      "description": "P1 Foundations: Auth, sources, audit and schemas merged",
+      "dueOn": "2026-10-24T00:00:00Z"
+    },
+    "number": 9,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Shared kernel: errors, pagination, transactions, logging"
+  },
+  {
+    "closedAt": "2026-10-19T17:07:03Z",
+    "createdAt": "2026-10-11T19:41:05Z",
+    "milestone": {
+      "number": 1,
+      "title": "G0",
+      "description": "P0 Setup: Everyone runs the stack",
+      "dueOn": "2026-10-14T00:00:00Z"
+    },
+    "number": 8,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "First PR: run the stack and add yourself to the README team table (Ali)"
+  },
+  {
+    "closedAt": "2026-10-17T20:04:08Z",
+    "createdAt": "2026-10-11T19:41:01Z",
+    "milestone": {
+      "number": 1,
+      "title": "G0",
+      "description": "P0 Setup: Everyone runs the stack",
+      "dueOn": "2026-10-14T00:00:00Z"
+    },
+    "number": 7,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "First PR: run the stack and add yourself to the README team table (Yahya)"
+  },
+  {
+    "closedAt": "2026-10-19T18:51:05Z",
+    "createdAt": "2026-10-11T19:40:58Z",
+    "milestone": {
+      "number": 1,
+      "title": "G0",
+      "description": "P0 Setup: Everyone runs the stack",
+      "dueOn": "2026-10-14T00:00:00Z"
+    },
+    "number": 6,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "First PR: run the stack and add yourself to the README team table (Momen)"
+  },
+  {
+    "closedAt": "2026-10-17T20:24:12Z",
+    "createdAt": "2026-10-11T19:40:55Z",
+    "milestone": {
+      "number": 1,
+      "title": "G0",
+      "description": "P0 Setup: Everyone runs the stack",
+      "dueOn": "2026-10-14T00:00:00Z"
+    },
+    "number": 5,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "First PR: run the stack and add yourself to the README team table (Hamam)"
+  },
+  {
+    "closedAt": "2026-10-12T17:30:03Z",
+    "createdAt": "2026-10-11T19:40:51Z",
+    "milestone": {
+      "number": 1,
+      "title": "G0",
+      "description": "P0 Setup: Everyone runs the stack",
+      "dueOn": "2026-10-14T00:00:00Z"
+    },
+    "number": 4,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "CI pipeline on every pull request"
+  },
+  {
+    "closedAt": "2026-10-12T17:00:57Z",
+    "createdAt": "2026-10-11T19:40:48Z",
+    "milestone": {
+      "number": 1,
+      "title": "G0",
+      "description": "P0 Setup: Everyone runs the stack",
+      "dueOn": "2026-10-14T00:00:00Z"
+    },
+    "number": 3,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Docker Compose and Drizzle baseline"
+  },
+  {
+    "closedAt": "2026-10-12T14:54:43Z",
+    "createdAt": "2026-10-11T19:40:44Z",
+    "milestone": {
+      "number": 1,
+      "title": "G0",
+      "description": "P0 Setup: Everyone runs the stack",
+      "dueOn": "2026-10-14T00:00:00Z"
+    },
+    "number": 2,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "NestJS skeleton with module folders"
+  },
+  {
+    "closedAt": "2026-10-11T19:48:03Z",
+    "createdAt": "2026-10-11T19:40:41Z",
+    "milestone": {
+      "number": 1,
+      "title": "G0",
+      "description": "P0 Setup: Everyone runs the stack",
+      "dueOn": "2026-10-14T00:00:00Z"
+    },
+    "number": 1,
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "title": "Create the repo, branch protection, templates and project board"
+  }
+]
