@@ -221,8 +221,11 @@ guide, because PDF text extraction breaks Arabic letters. The readers in
 \code{src/seed/regions/pcbs.ts} check every census row (females plus males must equal the
 total), so a misread line stops the seed instead of writing a wrong number. Two codes
 covered a different area in 2007 than in 2017, so their 2007 totals are left out rather
-than reconciled. The \code{data/pcbs/README.md} records the files as public statistics but
-names no licence. \todo{PCBS terms of use for redistributing the three files in the repository}
+than reconciled. The PCBS terms of use grant free rights to copy, distribute and reuse its material, on the
+condition that PCBS is named as the source~\cite{pcbs-terms}. The repository keeps the three
+files on that basis, and names PCBS wherever the data is used: in \code{data/pcbs/README.md},
+and as the publisher of the three source records the seed creates, which every claim taken
+from these files points to.
 
 \paragraph{OpenStreetMap boundaries.}
 OpenStreetMap tags the Palestinian governorates \code{boundary=disputed}, so Nominatim's
@@ -247,4 +250,4 @@ the seed created 94 villages (Nablus 60, Qalqilya 32, Tubas 1, Jenin 1), 68 of t
 location. The other 26 have none because OpenStreetMap spells the name differently (``Bait
 Iba'', ``Jayyous''), because only a school or a road came back, because the only match lies
 outside the governorate polygon, or because nothing was found. \Cref{sec:worked-example}
-follows one of these villages from its census row to its public page.
+follows one of these villages from its PCBS census row to its public page.

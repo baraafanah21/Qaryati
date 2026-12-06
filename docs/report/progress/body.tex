@@ -2,7 +2,6 @@
 
 \newcommand{\reporttitle}{Progress report}
 \input{cover}
-\pagelogotrue
 \pagenumbering{arabic}
 \setcounter{page}{2}
 
@@ -12,7 +11,7 @@ This report shows how the project went against its plan: the phases and mileston
 planned and actual dates, the pull requests merged over time, what changed from the plan
 and why, and where the project stands. It reports by phase and by module, not by person.
 Every number comes from three places: the plan in \code{docs/plan/issues.json}, the history
-of \code{main} (\cmd{git log --first-parent}, at commit \code{a6d1b7b}), and GitHub, read with
+of \code{main} (\cmd{git log -{}-first-parent}, at commit \code{a6d1b7b}), and GitHub, read with
 \cmd{gh} on 6 December 2026. The script \code{generated/build-data.py} next to these sources
 builds the tables from them. Dates are the commit dates on \code{main} in local time; a pull
 request is ``merged'' on the day its squash commit reached \code{main}. The final report
@@ -160,7 +159,7 @@ claims model and the audit design were being settled.
     \end{axis}
   \end{tikzpicture}
   \caption[Merged pull requests per week]{Pull requests merged into \texttt{main} per
-    week (\texttt{git log --first-parent}; 43 in all).}
+    week (\texttt{git log -{}-first-parent}; 43 in all).}
   \label{fig:weekly}
 \end{figure}
 

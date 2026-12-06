@@ -2,7 +2,7 @@
 
 Every number, name, version, date and measurement in the final report and the progress report, with the file and line on `main` (commit `a6d1b7b`) it comes from, and the report sections that use it. Line numbers were found by searching the files, not typed by hand. Rows marked _computed_ were counted from the repository with the command shown; the count, not the line, is the fact.
 
-Sections of the final report (instructor's order): I Introduction, 1 Technologies and tools, 2 Architecture, 3 Database and schema, 4 External APIs, 5 The GitHub repository, 6 How the system solves the problem, 7 Features beyond the proposal, 8 Conclusion; A, B, C appendices. P marks the progress report.
+Sections of the final report (instructor's order): I Introduction, 1 Technologies and tools, 2 Architecture, 3 Database and schema, 4 External APIs, 5 The GitHub repository, 6 How the system solves the problem, 7 Features beyond the core requirements, 8 Conclusion; A, B, C appendices. P marks the progress report.
 
 | Value used in the report                                   | What it is                                                                                                                           | Source (file:line on main)                               | Sections          |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- | ----------------- |
@@ -149,8 +149,9 @@ Sections of the final report (instructor's order): I Introduction, 1 Technologie
 | tile URL and attribution | OSM tiles | `web/src/components/PinMap.tsx:14`, `web/src/components/PinMap.tsx:15` | 4 |
 | visible area only, no prefetch, dark tiles inverted | tile policy | `web/README.md:104` | 4 |
 | three PCBS files, URLs, download 2026-12-01, SHA-256, 613 localities | PCBS sources | `data/pcbs/README.md:3` | 4 |
-| Table 29 pages 116 to 130; Table 26 pages 104 to 121; females + males = total | what the seed reads | `data/pcbs/README.md:18` | 4, 6 |
-| no licence named for the PCBS files | open item | `data/pcbs/README.md:3` ("public statistics") | 4 |
+| Table 29 pages 116 to 130; Table 26 pages 104 to 121; females + males = total | what the seed reads | `data/pcbs/README.md:20` | 4, 6 |
+| PCBS terms of use: free rights to copy, distribute and reuse, on the condition that PCBS is named as the source; cited as `pcbs-terms` | terms of use | given in the task (2026-12-07), https://pcbs.gov.ps/en/reference/terms-of-use/; recorded in `data/pcbs/README.md:5` | 4 |
+| Section 7 measured against the course requirements and `docs/plan/issues.json`; no proposal file was given (`report/input/proposal.pdf` absent on 2026-12-07) | features beyond the core | `docs/plan/issues.json` | 7 |
 | four OSM relations, fetched 2026-12-01, ODbL | OSM boundaries | `data/osm/README.md:3`, `data/osm/README.md:26` | 4 |
 | Burqa example; boundary=disputed | why the polygon check | `data/osm/README.md:22` | 4 |
 | 94 villages (Nablus 60, Qalqilya 32, Tubas 1, Jenin 1), 68 located, 26 not, about 3.5 min, 1 500 requests, 31 s waits | regional seed result | `src/seed/README.md:33`, `src/seed/README.md:44`, `src/seed/README.md:50` | Abstract, 4, 6, 8 |

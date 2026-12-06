@@ -10,6 +10,8 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{microtype}
+% Commands keep both hyphens of a flag: no -- ligature in typewriter type.
+\DisableLigatures[-]{encoding=T1, family=tt*}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
@@ -101,8 +103,6 @@
 \usepackage[color=black!8, bordercolor=black!60, linecolor=black!60, textsize=footnotesize]{todonotes}
 \setlength{\marginparwidth}{2.2cm}
 % A one-line note that fits in a table cell (also listed in the list of open items).
-% \todoprop{feature}: the proposal check of section 7, listed with the feature's name.
-\newcommand{\todoprop}[1]{\fcolorbox{black!60}{black!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright\footnotesize confirm not in the proposal}}\addcontentsline{tdo}{todo}{Confirm not in the proposal: #1}}
 \newcommand{\todocell}[1]{\fcolorbox{black!60}{black!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright\footnotesize #1}}\addcontentsline{tdo}{todo}{#1}}
 
 % ---------------------------------------------------------------- links and references
@@ -139,11 +139,4 @@
 \captionsetup[sub]{font=small}
 \setlist{itemsep=2pt, topsep=4pt}
 \renewcommand{\arraystretch}{1.15}
-
-% LaTeX logo at the bottom right of every page after the cover.
-\newif\ifpagelogo
-\AddToHook{shipout/foreground}{%
-  \ifpagelogo
-    \put(\paperwidth-2.5cm,-\paperheight+1.2cm){\makebox[0pt][r]{\normalsize\LaTeX}}%
-  \fi}
 
